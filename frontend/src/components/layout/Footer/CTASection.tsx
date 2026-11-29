@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Button from "../../ui/Button";
 import Footer from "./Footer";
+import { Link } from "react-router-dom";
 
 export default function CTASection() {
   return (
@@ -33,9 +34,11 @@ export default function CTASection() {
           Build a portfolio that feels like you—and works as hard as you do.
         </p>
 
-        <Button className="mt-10 rounded-xl bg-[#6B55E0] px-6 py-4 hover:bg-[#7A66EA]">
-          Build my portfolio for free <ArrowRight size={16} />
-        </Button>
+        <Link to="/register" className="mt-10 inline-block">
+          <Button className="rounded-xl bg-[#6B55E0] px-6 py-4 hover:bg-[#7A66EA]">
+            Build my portfolio for free <ArrowRight size={16} />
+          </Button>
+        </Link>
 
         <p className="mt-8 text-xs text-[#5B5675]">
           No credit card. No design skills. No excuses.

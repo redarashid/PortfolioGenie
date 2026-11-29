@@ -72,6 +72,7 @@ export default function AvatarUploader() {
           <button
             type="button"
             onClick={handleRemove}
+            disabled={!previewUrl}
             className="rounded-md text-sm font-medium text-red-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
           >
             Remove

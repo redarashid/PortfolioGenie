@@ -19,19 +19,22 @@ interface SidebarProps {
 interface NavItem {
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
-  /** Items without a route are not clickable yet. Add `to` when the page exists. */
-  to?: string;
+  to: string;
 }
 
 const mainItems: NavItem[] = [
   { label: "Home", icon: HomeIcon, to: "/home" },
   { label: "My Portfolio", icon: ContactIcon, to: "/my-portfolio" },
-  { label: "My Projects", icon: FolderIcon },
-  { label: "Folio AI", icon: SparklesIcon },
-  { label: "Settings", icon: SlidersIcon },
+  { label: "My Projects", icon: FolderIcon, to: "/ai?attachRepo=1" },
+  { label: "Folio AI", icon: SparklesIcon, to: "/ai" },
+  { label: "Settings", icon: SlidersIcon, to: "/my-portfolio#social-links" },
 ];
 
-const supportItem: NavItem = { label: "Help & Support", icon: LifeBuoyIcon };
+const supportItem: NavItem = {
+  label: "Help & Support",
+  icon: LifeBuoyIcon,
+  to: "/ai",
+};
 
 const itemBase =
   "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-folio-soft";
@@ -41,27 +44,18 @@ const itemActive = "bg-white/10 text-folio-soft";
 function SidebarItem({ item, onClick }: { item: NavItem; onClick: () => void }) {
   const Icon = item.icon;
 
-  if (item.to) {
-    return (
-      <NavLink
-        to={item.to}
-        end
-        onClick={onClick}
-        className={({ isActive }) =>
-          `${itemBase} ${isActive ? itemActive : itemIdle}`
-        }
-      >
-        <Icon className="size-[18px]" />
-        {item.label}
-      </NavLink>
-    );
-  }
-
   return (
-    <button type="button" className={`${itemBase} ${itemIdle}`}>
+    <NavLink
+      to={item.to}
+      end
+      onClick={onClick}
+      className={({ isActive }) =>
+        `${itemBase} ${isActive ? itemActive : itemIdle}`
+      }
+    >
       <Icon className="size-[18px]" />
       {item.label}
-    </button>
+    </NavLink>
   );
 }
 
@@ -101,6 +95,7 @@ export default function Sidebar({ open, onClose, onLogout }: SidebarProps) {
         <button
           type="button"
           onClick={onLogout}
+          disabled={!onLogout}
           className={`${itemBase} ${itemIdle} mt-auto`}
         >
           <LogOutIcon className="size-[18px]" />

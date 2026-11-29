@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRightIcon, GitHubIcon, SparklesIcon } from "../Landing/icons";
 
 export interface LoginFormProps {
@@ -66,11 +66,11 @@ export default function LoginForm({
 
       <p className="mt-7 text-[0.8125rem] font-medium text-folio-ink">
         Don&apos;t have an account?{" "}
-        <a
-          href="#signup"
+        <Link
+          to="/register"
           className="text-folio-purple hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-folio-purple">
           Sign UP
-        </a>
+        </Link>
       </p>
 
       <h1 className="mt-2 text-[2.75rem] leading-tight font-bold text-folio-ink">
@@ -83,7 +83,15 @@ export default function LoginForm({
 
       <button
         type="button"
-        onClick={onGithubLogin}
+        onClick={() => {
+          if (onGithubLogin) {
+            onGithubLogin();
+          } else {
+            setError(
+              "GitHub sign-in is not configured yet. Please use email and password.",
+            );
+          }
+        }}
         className="mt-6 flex h-[59px] w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-folio-ink text-[0.9375rem] font-medium text-white transition hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-folio-ink">
         <GitHubIcon className="size-6" />
         Continue with GitHub

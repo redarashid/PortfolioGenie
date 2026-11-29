@@ -19,7 +19,7 @@ const features: Feature[] = [
     description:
       "We scan your repositories and help surface the work that best represents your skills—not just your commit count.",
     icon: <GitHubIcon className="size-[22px]" />,
-    href: "#github",
+    href: "/ai?attachRepo=1",
   },
   {
     id: "story",
@@ -28,7 +28,7 @@ const features: Feature[] = [
     description:
       "Folio AI turns technical details into sharp project stories and an About section that still sounds authentically you.",
     icon: <SparklesIcon className="size-[22px]" />,
-    href: "#story",
+    href: "/ai",
   },
   {
     id: "design",
@@ -37,13 +37,14 @@ const features: Feature[] = [
     description:
       "Choose a polished, accessible theme and see every edit live. No design degree or wrestling with CSS required.",
     icon: <LayersIcon className="size-[22px]" />,
-    href: "#design",
+    href: "/my-portfolio",
   },
 ];
 
 export default function FeaturesSection() {
   return (
     <section
+      id="features"
       aria-labelledby="features-title"
       className="w-full bg-folio-dark px-6 pt-16 pb-18 font-grotesk md:px-12 xl:px-20 xl:pt-24 xl:pb-28"
     >

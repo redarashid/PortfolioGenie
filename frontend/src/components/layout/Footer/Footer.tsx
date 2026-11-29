@@ -1,6 +1,11 @@
 import { Sparkles } from "lucide-react";
 
-const links = ["Features", "About", "Privacy", "Terms"];
+const links = [
+  { label: "Features", href: "#features" },
+  { label: "About", href: "#about" },
+  { label: "Privacy" },
+  { label: "Terms" },
+];
 
 export default function Footer() {
   return (
@@ -21,15 +26,29 @@ export default function Footer() {
       </div>
 
       <nav className="mt-8 flex flex-wrap gap-8 text-[13px] text-[#8A869B] md:pl-[270px]">
-        {links.map((link) => (
-          <a
-            key={link}
-            href={`#${link.toLowerCase()}`}
-            className="transition hover:text-white"
-          >
-            {link}
-          </a>
-        ))}
+        {links.map((link) => {
+          if (link.href) {
+            return (
+              <a
+                key={link.label}
+                href={link.href}
+                className="transition hover:text-white"
+              >
+                {link.label}
+              </a>
+            );
+          }
+          return (
+            <span
+              key={link.label}
+              aria-disabled="true"
+              title="Coming soon"
+              className="cursor-not-allowed text-[#5f5b6d]"
+            >
+              {link.label}
+            </span>
+          );
+        })}
       </nav>
 
       <div className="mt-8 border-t border-white/10 pt-5 text-[11px] text-[#8A869B]">

@@ -12,7 +12,7 @@ import type {
 import { hasAuthToken } from "../../services/auth.service";
 import { getPortfolio, savePortfolio } from "../../services/portfolio.service";
 
-const STORAGE_KEY = "folio:portfolio-draft";
+export const PORTFOLIO_DRAFT_STORAGE_KEY = "folio:portfolio-draft";
 const AUTOSAVE_DELAY_MS = 800;
 
 interface StoredDraft {
@@ -35,7 +35,7 @@ function createEmptyExperience(): WorkExperience {
 
 function readStoredDraft(): StoredDraft | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(PORTFOLIO_DRAFT_STORAGE_KEY);
     if (!raw) return null;
 
     const parsed = JSON.parse(raw) as StoredDraft;
@@ -63,6 +63,10 @@ function readStoredDraft(): StoredDraft | null {
   } catch {
     return null;
   }
+}
+
+export function readPortfolioDraft(): PortfolioDraft {
+  return readStoredDraft()?.draft ?? emptyDraft;
 }
 
 /**
@@ -93,7 +97,7 @@ export function usePortfolioDraft() {
     const savedAt = new Date();
     try {
       localStorage.setItem(
-        STORAGE_KEY,
+        PORTFOLIO_DRAFT_STORAGE_KEY,
         JSON.stringify({ draft: value, savedAt: savedAt.toISOString() }),
       );
     } catch {

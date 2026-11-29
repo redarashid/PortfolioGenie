@@ -1,10 +1,12 @@
+import { Link } from "react-router-dom";
+
 function ProductPreview() {
   const steps = ["Profile", "Projects", "About me", "Theme", "Review"];
   return (
-    <section className="bg-white px-5 pb-20 sm:px-8 lg:px-10">
+    <section id="showcase" className="bg-white px-5 pb-20 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-          <a href="#" className="flex shrink-0 items-center gap-3">
+          <Link to="/" className="flex shrink-0 items-center gap-3">
           <span className="relative flex h-10 w-10 -rotate-6 items-center justify-center rounded-xl bg-[#6753DB] text-white shadow-sm">
             <svg
               viewBox="0 0 40 40"
@@ -26,7 +28,7 @@ function ProductPreview() {
           <span className="text-3xl font-bold leading-none tracking-tight text-[#19182A]">
             Folio<span className="text-[#6753DB]">.</span>
           </span>
-        </a>
+        </Link>
           <span className="flex items-center gap-2 text-sm text-gray-500">
             <span className="h-2 w-2 rounded-full bg-[#459D4F]"></span>
             Saved

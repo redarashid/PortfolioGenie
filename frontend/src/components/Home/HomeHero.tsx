@@ -1,6 +1,9 @@
 import { useState } from "react";
 import type { FormEvent, ReactNode, SVGProps } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import GetStarted from "./GetStarted";
+import { generateAiContent } from "../../services/ai.service";
+import { logoutAccount } from "../../services/auth.service";
 
 /* ------------------------------------------------------------------ */
 /* Types                                                              */
@@ -107,11 +110,11 @@ const PenIcon = createIcon(
 /* Data                                                               */
 /* ------------------------------------------------------------------ */
 const NAV_ITEMS: NavItem[] = [
-  { label: "Home", href: "/", icon: HomeIcon },
+  { label: "Home", href: "/home", icon: HomeIcon },
   { label: "My Portfolio", href: "/my-portfolio", icon: BookIcon },
-  { label: "My Projects", href: "/projects", icon: FolderIcon },
+  { label: "My Projects", href: "/ai?attachRepo=1", icon: FolderIcon },
   { label: "Folio AI", href: "/ai", icon: WandIcon },
-  { label: "Settings", href: "/settings", icon: SlidersIcon },
+  { label: "Settings", href: "/my-portfolio#social-links", icon: SlidersIcon },
 ];
 
 const QUICK_ACTIONS: QuickAction[] = [
@@ -137,66 +140,123 @@ const QUICK_ACTIONS: QuickAction[] = [
 /* ------------------------------------------------------------------ */
 function Logo() {
   return (
-    <a href="/" className="flex items-center gap-2" aria-label="Folio home">
+    <Link to="/" className="flex items-center gap-2" aria-label="Folio home">
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7c5cff]">
         <SparklesIcon className="h-5 w-5" />
       </span>
       <span className="text-2xl font-semibold tracking-tight">
         Folio<span className="text-[#7c5cff]">.</span>
       </span>
-    </a>
+    </Link>
   );
 }
 
 function IconButton({
   label,
   icon: Icon,
+  onClick,
 }: {
   label: string;
   icon: IconComponent;
+  onClick: () => void;
 }) {
   return (
     <button
       type="button"
       aria-label={label}
+      onClick={onClick}
       className="text-[#8b84a7] transition-colors hover:text-white">
       <Icon className="h-6 w-6" />
     </button>
   );
 }
 
-function Topbar({ userInitials }: { userInitials: string }) {
+function Topbar({
+  userInitials,
+  onSearch,
+  onNotice,
+}: {
+  userInitials: string;
+  onSearch: (query: string) => void;
+  onNotice: (message: string) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [accountOpen, setAccountOpen] = useState(false);
+  const navigate = useNavigate();
+
   return (
     <header className="flex items-center gap-4 px-6 py-4 lg:px-8">
       <Logo />
 
       <button
         type="button"
+        onClick={() => onNotice("Upgrade plans are not available yet.")}
         className="flex items-center gap-2 rounded-full bg-gradient-to-b from-[#dcdce2] to-[#45454d] px-5 py-2.5 text-sm font-semibold shadow-lg ring-1 ring-white/20 transition hover:brightness-110">
         <CrownIcon className="h-4 w-4 text-yellow-300" />
         Upgrade
       </button>
 
       <div className="ml-auto flex items-center gap-4 sm:gap-6">
-        <label className="relative hidden w-72 md:block">
-          <span className="sr-only">Search projects and templates</span>
+        <form
+          className="relative hidden w-72 md:block"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (search.trim()) onSearch(search.trim());
+          }}>
+          <label className="sr-only" htmlFor="home-search">
+            Search projects and templates
+          </label>
           <SearchIcon className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" />
           <input
+            id="home-search"
             type="search"
-            placeholder="Search Projects, Templates..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search projects, templates..."
             className="w-full rounded-md border border-white/80 bg-transparent py-1.5 pl-9 pr-3 text-xs text-white placeholder:text-white/80 focus:border-[#7c5cff] focus:outline-none"
           />
-        </label>
+        </form>
 
-        <IconButton label="Notifications" icon={BellIcon} />
-        <IconButton label="Help" icon={HelpIcon} />
+        <IconButton
+          label="Notifications"
+          icon={BellIcon}
+          onClick={() => onNotice("You have no new notifications.")}
+        />
+        <IconButton
+          label="Help"
+          icon={HelpIcon}
+          onClick={() => navigate("/ai")}
+        />
 
-        <button
-          type="button"
-          aria-label="Account menu"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#7c5cff] text-sm font-medium transition-colors hover:bg-[#7c5cff]/20">
-          {userInitials}
-        </button>
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Account menu"
+            aria-expanded={accountOpen}
+            onClick={() => setAccountOpen((open) => !open)}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#7c5cff] text-sm font-medium transition-colors hover:bg-[#7c5cff]/20">
+            {userInitials}
+          </button>
+          {accountOpen && (
+            <div className="absolute right-0 top-full z-30 mt-2 w-40 rounded-lg bg-white p-2 text-left text-sm text-slate-800 shadow-xl">
+              <button
+                type="button"
+                onClick={() => navigate("/my-portfolio")}
+                className="block w-full rounded px-3 py-2 text-left hover:bg-slate-100">
+                My portfolio
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  logoutAccount();
+                  navigate("/login");
+                }}
+                className="block w-full rounded px-3 py-2 text-left text-red-600 hover:bg-slate-100">
+                Log out
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
@@ -220,9 +280,10 @@ function Sidebar({
           const isActive = href === activeHref;
 
           return (
-            <a
+            <NavLink
               key={href}
-              href={href}
+              to={href}
+              end
               aria-current={isActive ? "page" : undefined}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                 isActive
@@ -231,19 +292,19 @@ function Sidebar({
               }`}>
               <Icon className="h-4 w-4" />
               {label}
-            </a>
+            </NavLink>
           );
         })}
       </nav>
 
       <hr className="mx-3 my-8 border-white/15" />
 
-      <a
-        href="/support"
+      <NavLink
+        to="/ai"
         className="flex items-center gap-3 px-3 py-2.5 text-sm text-[#8b84a7] transition-colors hover:text-white">
         <LifebuoyIcon className="h-4 w-4" />
         Help &amp; Support
-      </a>
+      </NavLink>
     </aside>
   );
 }
@@ -252,9 +313,10 @@ interface PromptBoxProps {
   value: string;
   onChange: (value: string) => void;
   onSubmit: (value: string) => void;
+  isSending: boolean;
 }
 
-function PromptBox({ value, onChange, onSubmit }: PromptBoxProps) {
+function PromptBox({ value, onChange, onSubmit, isSending }: PromptBoxProps) {
   const trimmed = value.trim();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -279,7 +341,7 @@ function PromptBox({ value, onChange, onSubmit }: PromptBoxProps) {
 
       <button
         type="submit"
-        disabled={!trimmed}
+        disabled={!trimmed || isSending}
         aria-label="Send"
         className="text-[#7c5cff] transition hover:scale-110 disabled:opacity-40 disabled:hover:scale-100">
         <ArrowUpIcon className="h-7 w-7" />
@@ -293,19 +355,37 @@ function PromptBox({ value, onChange, onSubmit }: PromptBoxProps) {
 /* ------------------------------------------------------------------ */
 export default function HomePage() {
   const [prompt, setPrompt] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [requestError, setRequestError] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [notice, setNotice] = useState("");
 
-  const handleAskAi = (value: string) => {
-    // TODO: send `value` to your AI service
-    console.log("Prompt:", value);
+  const handleAskAi = async (value: string) => {
+    setRequestError("");
+    setAnswer("");
+    setIsSending(true);
+    try {
+      setAnswer(await generateAiContent("assistant", value));
+    } catch (error) {
+      setRequestError(
+        error instanceof Error ? error.message : "Unable to contact Folio AI.",
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
     <>
       <div className="min-h-screen bg-[#2a2341] font-['Inter',sans-serif] text-white antialiased">
         <div className="flex min-h-screen flex-col">
-          <Topbar userInitials="HT" />
+          <Topbar
+            userInitials="HT"
+            onSearch={handleAskAi}
+            onNotice={setNotice}
+          />
           <div className="flex flex-1 border-t border-white/5">
-            <Sidebar items={NAV_ITEMS} activeHref="/" />
+            <Sidebar items={NAV_ITEMS} activeHref="/home" />
 
             <main className="flex flex-1 flex-col items-center px-6 pb-16 pt-14 text-center lg:pt-20">
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-1 text-xs font-semibold text-[#7c5cff] shadow-[0_0_24px_rgba(124,92,255,0.55)]">
@@ -326,8 +406,35 @@ export default function HomePage() {
                 <PromptBox
                   value={prompt}
                   onChange={setPrompt}
-                  onSubmit={handleAskAi}
+                  onSubmit={(value) => void handleAskAi(value)}
+                  isSending={isSending}
                 />
+                {isSending && (
+                  <p className="mt-4 text-sm text-white/70" role="status">
+                    Folio AI is thinking...
+                  </p>
+                )}
+                {requestError && (
+                  <p className="mt-4 text-sm text-red-300" role="alert">
+                    {requestError}
+                  </p>
+                )}
+                {answer && (
+                  <p className="mt-4 rounded-xl bg-white/10 p-4 text-left text-sm leading-6" aria-live="polite">
+                    {answer}
+                  </p>
+                )}
+                {notice && (
+                  <p className="mt-4 text-sm text-[#c2b7ff]" role="status">
+                    {notice}
+                    <button
+                      type="button"
+                      onClick={() => setNotice("")}
+                      className="ml-2 underline">
+                      Dismiss
+                    </button>
+                  </p>
+                )}
 
                 <ul className="mt-5 flex flex-wrap justify-center gap-3">
                   {QUICK_ACTIONS.map(({ label, prompt: text, icon: Icon }) => (

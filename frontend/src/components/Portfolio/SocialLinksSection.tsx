@@ -9,7 +9,7 @@ type IconType = "github" | "linkedin" | "website" | "behance";
 
 export default function SocialLinksSection({ values, onChange }: Props) {
   return (
-    <section className="rounded-2xl border-2 border-[#A5A5F5] bg-white p-5 sm:p-7">
+    <section id="social-links" className="rounded-2xl border-2 border-[#A5A5F5] bg-white p-5 sm:p-7">
       <div className="mb-6 flex items-center justify-between border-b border-gray-100 pb-5">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">

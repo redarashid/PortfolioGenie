@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 
 export default function HowItWorks() {
   return (
-    <section className='bg-white px-6 py-24 lg:px-24'>
+    <section id="how-it-works" className='bg-white px-6 py-24 lg:px-24'>
       <div className='mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20'>
         <div>
           <p className='mb-8 text-xs font-medium uppercase tracking-wide text-[#6B5BDB]'>
@@ -23,7 +23,7 @@ export default function HowItWorks() {
             portfolio” to “Here’s my portfolio” before your coffee gets cold.
           </p>
 
-          <Link to='/login' className='inline-block mt-8'>
+          <Link to='/register' className='inline-block mt-8'>
             <Button>
               Start building for free <ArrowRight size={16} />
             </Button>

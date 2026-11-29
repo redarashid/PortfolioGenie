@@ -12,6 +12,7 @@ const stats: Stat[] = [
 export default function WhySection() {
   return (
     <section
+      id="about"
       aria-labelledby='why-title'
       className='w-full bg-white px-6 pt-14 text-center font-grotesk md:px-12 xl:px-20 xl:pt-24'
     >

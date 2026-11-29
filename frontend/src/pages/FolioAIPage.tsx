@@ -1,5 +1,12 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { generateAiContent } from "../services/ai.service";
+import { logoutAccount } from "../services/auth.service";
 import {
   analyzeGitHubProfile,
   getGitHubRepos,
@@ -21,11 +28,16 @@ import {
 const SUGGESTIONS = ["Polish bio", "Explain tech stack", "Repo to case study"];
 
 export default function FolioAssistant() {
-  const [prompt, setPrompt] = useState("");
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const promptRef = useRef<HTMLTextAreaElement>(null);
+  const [prompt, setPrompt] = useState(() => searchParams.get("prompt") || "");
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
-  const [isRepoPickerOpen, setIsRepoPickerOpen] = useState(false);
+  const [isRepoPickerOpen, setIsRepoPickerOpen] = useState(
+    () => searchParams.get("attachRepo") === "1",
+  );
   const [githubUsername, setGithubUsername] = useState("");
   const [repositories, setRepositories] = useState<GitHubRepository[]>([]);
   const [githubAnalysis, setGithubAnalysis] = useState<GitHubAnalysis | null>(
@@ -34,9 +46,13 @@ export default function FolioAssistant() {
   const [hasLoadedRepos, setHasLoadedRepos] = useState(false);
   const [githubError, setGithubError] = useState("");
   const [isLoadingRepos, setIsLoadingRepos] = useState(false);
+  const [search, setSearch] = useState("");
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [notice, setNotice] = useState("");
 
-  const send = async () => {
-    const text = prompt.trim();
+  const runPrompt = async (text: string) => {
     if (!text || isGenerating) return;
     setError("");
     setAnswer("");
@@ -52,6 +68,16 @@ export default function FolioAssistant() {
     } finally {
       setIsGenerating(false);
     }
+  };
+
+  const send = () => runPrompt(prompt.trim());
+
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = search.trim();
+    if (!query) return;
+    setPrompt(query);
+    void runPrompt(query);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -107,17 +133,18 @@ export default function FolioAssistant() {
       {/* Top bar */}
       <header className="flex h-[76px] items-center justify-between bg-[#2a2147] px-5 sm:px-8">
         <div className="flex items-center gap-4 sm:gap-28">
-          <a href="/" className="flex items-center gap-2.5">
+          <Link to="/" className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#7a5cf0]">
               <Sparkles className="h-5 w-5 text-white" />
             </span>
             <span className="text-3xl font-semibold tracking-tight text-white">
               Folio<span className="text-[#7a5cf0]"> .</span>
             </span>
-          </a>
+          </Link>
 
           <button
             type="button"
+            onClick={() => setNotice("Upgrade plans are not available yet.")}
             className="flex h-11 items-center gap-2 rounded-full bg-gradient-to-b from-white via-[#b9b9c4] to-[#6e6e7a] px-7 text-sm font-medium text-[#2a2147] shadow-md"
           >
             <Crown className="h-5 w-5 fill-amber-400 text-amber-500" />
@@ -126,35 +153,118 @@ export default function FolioAssistant() {
         </div>
 
         <div className="flex items-center gap-5 sm:gap-7">
-          <label className="hidden h-8 w-64 items-center gap-2.5 rounded-lg border border-white/70 px-3 text-white sm:flex lg:w-80">
+          <form
+            onSubmit={handleSearch}
+            className="hidden h-8 w-64 items-center gap-2.5 rounded-lg border border-white/70 px-3 text-white sm:flex lg:w-80"
+          >
+            <label className="sr-only" htmlFor="assistant-search">
+              Search projects and templates
+            </label>
             <Search className="h-3.5 w-3.5 shrink-0" />
             <input
-              type="text"
-              placeholder="Search Projects , Templets...."
+              id="assistant-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search projects or ask AI..."
               className="w-full bg-transparent text-xs outline-none placeholder:text-white"
             />
-          </label>
-          <button type="button" aria-label="Notifications" className="text-white/40 hover:text-white/70">
-            <Bell className="h-6 w-6" />
-          </button>
-          <button type="button" aria-label="Help" className="text-white/40 hover:text-white/70">
-            <CircleHelp className="h-6 w-6" />
-          </button>
+          </form>
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Notifications"
+              aria-expanded={notificationsOpen}
+              onClick={() => setNotificationsOpen((open) => !open)}
+              className="text-white/40 hover:text-white/70"
+            >
+              <Bell className="h-6 w-6" />
+            </button>
+            {notificationsOpen && (
+              <p className="absolute right-0 top-full z-30 mt-2 w-52 rounded-lg bg-white p-3 text-sm text-[#2b2548] shadow-xl">
+                You have no new notifications.
+              </p>
+            )}
+          </div>
           <button
             type="button"
-            aria-label="Account"
-            className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#7a5cf0] bg-[#2a2147] text-sm font-semibold text-white"
+            aria-label="Help"
+            onClick={() => {
+              setPrompt((current) => current || "How can I improve my portfolio?");
+              promptRef.current?.focus();
+            }}
+            className="text-white/40 hover:text-white/70"
           >
-            HT
+            <CircleHelp className="h-6 w-6" />
           </button>
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Account"
+              aria-expanded={accountOpen}
+              onClick={() => setAccountOpen((open) => !open)}
+              className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#7a5cf0] bg-[#2a2147] text-sm font-semibold text-white"
+            >
+              HT
+            </button>
+            {accountOpen && (
+              <div className="absolute right-0 top-full z-30 mt-2 w-40 rounded-lg bg-white p-2 text-sm text-[#2b2548] shadow-xl">
+                <Link
+                  to="/my-portfolio"
+                  className="block rounded px-3 py-2 hover:bg-gray-100"
+                >
+                  My portfolio
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logoutAccount();
+                    navigate("/login");
+                  }}
+                  className="w-full rounded px-3 py-2 text-left text-red-600 hover:bg-gray-100"
+                >
+                  Log out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
       {/* Menu toggle */}
       <div className="px-6 pt-5 sm:px-8">
-        <button type="button" aria-label="Open menu" className="text-[#4a4466]">
+        <button
+          type="button"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+          className="text-[#4a4466]"
+        >
           <Menu className="h-6 w-6" />
         </button>
+        {menuOpen && (
+          <nav
+            aria-label="Main navigation"
+            className="absolute left-6 z-20 mt-2 flex min-w-48 flex-col rounded-xl bg-white p-2 shadow-xl sm:left-8"
+          >
+            <Link to="/home" className="rounded-lg px-3 py-2 text-sm hover:bg-gray-100">
+              Home
+            </Link>
+            <Link to="/my-portfolio" className="rounded-lg px-3 py-2 text-sm hover:bg-gray-100">
+              My Portfolio
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setIsRepoPickerOpen(true);
+              }}
+              className="rounded-lg px-3 py-2 text-left text-sm hover:bg-gray-100"
+            >
+              My Projects
+            </button>
+          </nav>
+        )}
       </div>
 
       {/* Hero + composer */}
@@ -188,6 +298,7 @@ export default function FolioAssistant() {
         {/* Composer */}
         <div className="mt-14 w-full rounded-xl border border-[#8f78ee] bg-white p-5 shadow-[0_0_14px_rgba(124,92,240,0.15)] transition-shadow focus-within:shadow-[0_0_18px_rgba(124,92,240,0.3)]">
           <textarea
+            ref={promptRef}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={onKeyDown}
@@ -207,6 +318,11 @@ export default function FolioAssistant() {
               </button>
               <button
                 type="button"
+                onClick={() =>
+                  setPrompt(
+                    "Write a concise executive summary for my developer portfolio using the project details I provide.",
+                  )
+                }
                 className="flex items-center gap-1.5 rounded-md bg-[#2b2548] px-3 py-2 text-xs text-white transition-colors hover:bg-[#3a3260]"
               >
                 <Feather className="h-3 w-3" />
@@ -217,6 +333,7 @@ export default function FolioAssistant() {
             <button
               type="button"
               onClick={send}
+              disabled={!prompt.trim() || isGenerating}
               aria-label="Send message"
               className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6c4fe0] text-white shadow-md shadow-[#6c4fe0]/40 transition-colors hover:bg-[#5b3fd0] disabled:opacity-50"
             >
@@ -224,6 +341,19 @@ export default function FolioAssistant() {
             </button>
           </div>
         </div>
+
+        {notice && (
+          <p className="mt-4 text-sm text-[#6c4fe0]" role="status">
+            {notice}
+            <button
+              type="button"
+              onClick={() => setNotice("")}
+              className="ml-2 underline"
+            >
+              Dismiss
+            </button>
+          </p>
+        )}
 
         {isRepoPickerOpen && (
           <div

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { generateAiContent } from "../../services/ai.service";
 import AboutSection from "./AboutSection";
 import PersonalInfoSection from "./PersonalInfoSection";
 import ProfileCompletion from "./ProfileCompletion";
@@ -33,6 +35,9 @@ export default function MyPortfolio() {
     saveNow,
   } = usePortfolioDraft();
   const [showErrors, setShowErrors] = useState(false);
+  const [aiError, setAiError] = useState("");
+  const [isGeneratingBio, setIsGeneratingBio] = useState(false);
+  const navigate = useNavigate();
 
   // Required-field errors only appear after the first "Save Changes" click.
   const errors = showErrors ? getErrors(draft) : {};
@@ -41,6 +46,37 @@ export default function MyPortfolio() {
   const handleSave = () => {
     setShowErrors(true);
     saveNow();
+  };
+
+  const handleGenerateAbout = async () => {
+    setAiError("");
+    setIsGeneratingBio(true);
+    try {
+      const content = JSON.stringify({
+        name: draft.personal.fullName,
+        title: draft.personal.title,
+        objective: draft.about.objective,
+        skills: Object.values(draft.skills).flat(),
+        experience: draft.experiences.map(({ jobTitle, companyName, description }) => ({
+          jobTitle,
+          companyName,
+          description,
+        })),
+      });
+      const summary = await generateAiContent("bio", content);
+      updateAbout({ summary });
+    } catch (error) {
+      setAiError(
+        error instanceof Error ? error.message : "Unable to generate your summary.",
+      );
+    } finally {
+      setIsGeneratingBio(false);
+    }
+  };
+
+  const handlePreview = () => {
+    void saveNow();
+    navigate("/preview");
   };
 
   return (
@@ -64,6 +100,11 @@ export default function MyPortfolio() {
               {syncError}
             </p>
           )}
+          {aiError && (
+            <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              {aiError}
+            </p>
+          )}
           <PersonalInfoSection
             values={draft.personal}
             errors={errors}
@@ -73,6 +114,8 @@ export default function MyPortfolio() {
             values={draft.about}
             errors={errors}
             onChange={updateAbout}
+            onGenerate={handleGenerateAbout}
+            isGenerating={isGeneratingBio}
           />
           <SkillsSection
             skills={draft.skills}
@@ -98,7 +141,11 @@ export default function MyPortfolio() {
         </div>
       </div>
 
-      <SaveBar lastSaved={lastSaved} onSave={handleSave} />
+      <SaveBar
+        lastSaved={lastSaved}
+        onSave={handleSave}
+        onPreview={handlePreview}
+      />
     </div>
   );
 }

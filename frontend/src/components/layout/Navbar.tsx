@@ -15,7 +15,7 @@ function Navbar() {
     <nav className='relative z-20 border-b border-gray-100 bg-white'>
       <div className='mx-auto flex min-h-16 w-full items-center justify-between gap-4 px-5 sm:px-8 lg:px-10'>
         {/* اللوجو */}
-        <a href='#' className='flex shrink-0 items-center gap-3'>
+        <Link to='/' className='flex shrink-0 items-center gap-3'>
           <span className='relative flex h-10 w-10 -rotate-6 items-center justify-center rounded-xl bg-[#6753DB] text-white shadow-sm'>
             <svg
               viewBox='0 0 40 40'
@@ -37,7 +37,7 @@ function Navbar() {
           <span className='text-3xl font-bold leading-none tracking-tight text-[#19182A]'>
             Folio<span className='text-[#6753DB]'>.</span>
           </span>
-        </a>
+        </Link>
 
         {/* الروابط في الشاشات الكبيرة */}
         <div className='hidden items-center gap-8 lg:flex xl:gap-10 '>
@@ -69,7 +69,7 @@ function Navbar() {
           </Link>
 
           <Link
-            to='/login'
+            to='/register'
             className='flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#1F1D32] px-3 py-2.5 text-xs font-medium text-white transition hover:bg-violet-700 sm:px-4'
           >
             Build your portfolio
@@ -121,7 +121,7 @@ function Navbar() {
             </Link>
 
             <Link
-              to='/login'
+              to='/register'
               onClick={() => setIsMenuOpen(false)}
               className='mt-1 flex items-center justify-center gap-2 rounded-lg bg-[#1F1D32] px-4 py-3 text-sm font-medium text-white transition hover:bg-violet-700'
             >

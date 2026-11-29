@@ -93,6 +93,14 @@ export default function RegisterPage() {
           {/* زرار الاستمرار بـ جيت هب */}
           <button
             type='button'
+            onClick={() => {
+              setError(
+                "GitHub sign-in is not configured yet. Please use the email form.",
+              );
+              document
+                .getElementById("register-form")
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
             className='w-full flex items-center justify-center gap-3 rounded-xl bg-[#13111C] py-3.5 px-4 text-xs font-medium text-white shadow-md transition hover:bg-gray-800'
           >
             <svg className='h-5 w-5 fill-current' viewBox='0 0 24 24'>
@@ -118,7 +126,7 @@ export default function RegisterPage() {
           </div>
 
           {/* الفورم التقليدية */}
-          <form className='space-y-4' onSubmit={handleSubmit}>
+          <form id="register-form" className='space-y-4' onSubmit={handleSubmit}>
             <div>
               <label className='block text-xs font-semibold text-gray-700 mb-1'>
                 Full name

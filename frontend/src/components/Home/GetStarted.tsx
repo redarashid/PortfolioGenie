@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ReactNode, SVGProps } from "react";
+import { Link } from "react-router-dom";
 
 /* ------------------------------------------------------------------ */
 /* Types                                                              */
@@ -58,7 +59,7 @@ const STEPS: Step[] = [
     description:
       "Find a design that matches your aesthetic, from minimal engineering sheets to interactive canvas folios.",
     cta: "Browse templates",
-    href: "/templates",
+    href: "/my-portfolio",
     art: "templates",
   },
   {
@@ -67,7 +68,7 @@ const STEPS: Step[] = [
     description:
       "Showcase your best repositories, open-source work, and key milestones with automatic commit parsing.",
     cta: "Import Code",
-    href: "/projects/import",
+    href: "/ai?attachRepo=1",
     art: "repository",
   },
   {
@@ -76,7 +77,7 @@ const STEPS: Step[] = [
     description:
       "Tailor typography tokens, themes, dynamic custom domains, and personal brand voice without touching markup.",
     cta: "Open studio",
-    href: "/studio",
+    href: "/my-portfolio",
     art: "studio",
   },
 ];
@@ -172,12 +173,12 @@ function StepCard({ title, description, cta, href, art, image }: Step) {
           {description}
         </p>
 
-        <a
-          href={href}
+        <Link
+          to={href}
           className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#a08cf5] transition-colors hover:text-white">
           {cta}
           <ArrowRightIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-        </a>
+        </Link>
       </div>
     </article>
   );

@@ -9,8 +9,8 @@ interface AboutSectionProps {
   values: AboutInfo;
   errors: FormErrors;
   onChange: (patch: Partial<AboutInfo>) => void;
-  /** Called when the user clicks "Generate with AI" (wired to the AI feature later). */
-  onGenerate?: () => void;
+  onGenerate: () => void;
+  isGenerating?: boolean;
 }
 
 export default function AboutSection({
@@ -18,6 +18,7 @@ export default function AboutSection({
   errors,
   onChange,
   onGenerate,
+  isGenerating = false,
 }: AboutSectionProps) {
   return (
     <SectionCard
@@ -29,10 +30,12 @@ export default function AboutSection({
         <button
           type="button"
           onClick={onGenerate}
+          disabled={isGenerating}
+          aria-busy={isGenerating}
           className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-folio-soft px-3 py-2 text-xs font-medium text-folio-purple transition hover:bg-folio-purple/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-folio-purple"
         >
           <SparklesIcon className="size-3.5" />
-          Generate with AI
+          {isGenerating ? "Generating..." : "Generate with AI"}
         </button>
       }
     >

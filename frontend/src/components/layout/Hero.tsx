@@ -47,7 +47,7 @@ function Hero() {
           <div className='flex flex-col items-end gap-4'>
             {/* تم تغيير الـ a إلى Link ليوجه إلى صفحة اللوجن */}
             <Link
-              to='/login'
+              to='/register'
               className='rounded-xl bg-[#6753DB] px-6 py-4 font-semibold text-white transition hover:bg-[#11101D]'
             >
               Build my portfolio →

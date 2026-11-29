@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { Link } from "react-router-dom";
 import { ArrowRightIcon } from "./icons";
 
 interface FeatureCardProps {
@@ -32,13 +33,13 @@ export default function FeatureCard({
         {description}
       </p>
 
-      <a
-        href={href}
+      <Link
+        to={href}
         className="inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-folio-soft hover:underline xl:text-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-folio-soft"
       >
         Explore feature
         <ArrowRightIcon className="size-3" />
-      </a>
+      </Link>
     </article>
   );
 }
