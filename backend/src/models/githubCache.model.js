@@ -5,10 +5,8 @@ const githubCacheSchema = new mongoose.Schema(
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
-      unique: true,
     },
-    username: { type: String, required: true },
+    username: { type: String, required: true, unique: true, lowercase: true },
     name: { type: String },
     currentBio: { type: String },
     topLanguages: [
@@ -27,8 +25,9 @@ const githubCacheSchema = new mongoose.Schema(
       },
     ],
     activitySummary: {
-      totalCommits: Number,
-      totalPRs: Number,
+      publicRepos: Number,
+      followers: Number,
+      following: Number,
       totalRepos: Number,
     },
   },

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { registerAccount } from "../services/auth.service";
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -8,12 +9,26 @@ export default function RegisterPage() {
     password: "",
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Registered:", formData);
-    navigate("/my-portfolio");
+    setError("");
+    setIsSubmitting(true);
+    try {
+      await registerAccount(formData);
+      navigate("/my-portfolio");
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to create your account.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -179,11 +194,17 @@ export default function RegisterPage() {
               </div>
             </div>
 
+            {error && (
+              <p className="text-sm text-red-600" role="alert">
+                {error}
+              </p>
+            )}
             <button
               type='submit'
+              disabled={isSubmitting}
               className='w-full rounded-xl bg-[#6753DB] py-3.5 text-xs font-semibold text-white shadow-lg transition hover:bg-violet-700 mt-2 flex items-center justify-center gap-2'
             >
-              Continue with email <span>→</span>
+              {isSubmitting ? "Creating account..." : "Continue with email"} <span>→</span>
             </button>
           </form>
 

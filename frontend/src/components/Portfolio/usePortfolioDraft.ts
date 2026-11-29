@@ -9,6 +9,8 @@ import type {
   Education,
   SocialLinks,
 } from "./types";
+import { hasAuthToken } from "../../services/auth.service";
+import { getPortfolio, savePortfolio } from "../../services/portfolio.service";
 
 const STORAGE_KEY = "folio:portfolio-draft";
 const AUTOSAVE_DELAY_MS = 800;
@@ -84,6 +86,7 @@ export function usePortfolioDraft() {
   const [lastSaved, setLastSaved] = useState<Date | null>(() =>
     stored ? new Date(stored.savedAt) : null,
   );
+  const [syncError, setSyncError] = useState<string | null>(null);
   const initialDraft = useRef(draft);
 
   const persist = useCallback((value: PortfolioDraft) => {
@@ -97,6 +100,42 @@ export function usePortfolioDraft() {
       return;
     }
     setLastSaved(savedAt);
+  }, []);
+
+  useEffect(() => {
+    if (!hasAuthToken()) return;
+
+    let active = true;
+    getPortfolio()
+      .then((remoteDraft) => {
+        if (!active || !remoteDraft) return;
+        setDraft((current) => {
+          if (current !== initialDraft.current) return current;
+          return {
+            ...remoteDraft,
+            experiences:
+              remoteDraft.experiences.length > 0
+                ? remoteDraft.experiences
+                : [createEmptyExperience()],
+            education:
+              remoteDraft.education.length > 0
+                ? remoteDraft.education
+                : [createEmptyEducation()],
+          };
+        });
+        setSyncError(null);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setSyncError(
+            error instanceof Error ? error.message : "Unable to load your portfolio.",
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Autosave shortly after the user stops typing (skip the untouched draft).
@@ -194,11 +233,24 @@ const removeEducation = useCallback((id: string) => {
     education: prev.education.filter((item) => item.id !== id),
   }));
 }, []);
-  const saveNow = useCallback(() => persist(draft), [draft, persist]);
+  const saveNow = useCallback(async () => {
+    persist(draft);
+    if (!hasAuthToken()) return;
+
+    try {
+      await savePortfolio(draft);
+      setSyncError(null);
+    } catch (error) {
+      setSyncError(
+        error instanceof Error ? error.message : "Unable to sync your portfolio.",
+      );
+    }
+  }, [draft, persist]);
 
   return {
     draft,
     lastSaved,
+    syncError,
     updatePersonal,
     updateAbout,
     addSkill,

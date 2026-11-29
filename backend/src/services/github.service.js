@@ -1,111 +1,80 @@
 import axios from "axios";
 
-// 1. جلب الـ Repos من REST API
-export const getUserRepos = async (githubToken) => {
-  const response = await axios.get("https://api.github.com/user/repos", {
-    headers: {
-      Authorization: `Bearer ${githubToken}`,
-      Accept: "application/vnd.github.v3+json",
-    },
-    params: {
-      sort: "updated",
-      per_page: 50,
-      type: "owner",
-    },
-  });
-  return response.data;
+const githubHeaders = {
+  Accept: "application/vnd.github+json",
+  "X-GitHub-Api-Version": "2022-11-28",
 };
 
-// 2. جلب الـ Pinned Repos + نشاط الـ Commits عبر GraphQL API
-export const getGraphQLData = async (githubToken) => {
-  const query = `
-    query {
-      viewer {
-        login
-        name
-        bio
-        pinnedItems(first: 6, types: REPOSITORY) {
-          nodes {
-            ... on Repository {
-              name
-              description
-              url
-              stargazerCount
-              primaryLanguage {
-                name
-              }
-            }
-          }
-        }
-        contributionsCollection {
-          totalCommitContributions
-          totalPullRequestContributions
-          restrictedContributionsCount
-        }
-      }
-    }
-  `;
-
-  const response = await axios.post(
-    "https://api.github.com/graphql",
-    { query },
+export const getUserRepos = async (username) => {
+  const response = await axios.get(
+    `https://api.github.com/users/${encodeURIComponent(username)}/repos`,
     {
-      headers: {
-        Authorization: `Bearer ${githubToken}`,
+      headers: githubHeaders,
+      params: {
+        sort: "updated",
+        per_page: 50,
+        type: "owner",
       },
     }
   );
-
-  if (response.data.errors) {
-    throw new Error(response.data.errors[0].message);
-  }
-
-  return response.data.data.viewer;
+  return response.data.map((repo) => ({
+    id: repo.id,
+    name: repo.name,
+    description: repo.description,
+    url: repo.html_url,
+    homepage: repo.homepage,
+    language: repo.language,
+    stargazersCount: repo.stargazers_count,
+    forksCount: repo.forks_count,
+    updatedAt: repo.updated_at,
+  }));
 };
 
-// 3. خدمة تحليل بيانات GitHub
-export const analyzeGitHubProfile = async (githubToken) => {
-  const [repos, graphData] = await Promise.all([
-    getUserRepos(githubToken),
-    getGraphQLData(githubToken),
+export const analyzeGitHubProfile = async (username) => {
+  const [userResponse, repos] = await Promise.all([
+    axios.get(`https://api.github.com/users/${encodeURIComponent(username)}`, {
+      headers: githubHeaders,
+    }),
+    getUserRepos(username),
   ]);
 
-  const languageCounts = {};
+  const languageCounts = new Map();
   repos.forEach((repo) => {
     if (repo.language) {
-      languageCounts[repo.language] = (languageCounts[repo.language] || 0) + 1;
+      languageCounts.set(
+        repo.language,
+        (languageCounts.get(repo.language) || 0) + 1
+      );
     }
   });
 
-  const topLanguages = Object.entries(languageCounts)
+  const topLanguages = [...languageCounts.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
     .map(([language, count]) => ({ language, count }));
 
-  let topProjects = graphData.pinnedItems.nodes;
-  if (!topProjects || topProjects.length === 0) {
-    topProjects = repos
-      .sort((a, b) => b.stargazers_count - a.stargazers_count)
-      .slice(0, 4)
-      .map((repo) => ({
-        name: repo.name,
-        description: repo.description,
-        url: repo.html_url,
-        stargazerCount: repo.stargazers_count,
-        primaryLanguage: { name: repo.language },
-      }));
-  }
+  const topProjects = [...repos]
+    .sort((a, b) => b.stargazersCount - a.stargazersCount)
+    .slice(0, 6)
+    .map((repo) => ({
+      name: repo.name,
+      description: repo.description,
+      url: repo.url,
+      stargazerCount: repo.stargazersCount,
+      primaryLanguage: { name: repo.language },
+    }));
 
   const activitySummary = {
-    totalCommits: graphData.contributionsCollection.totalCommitContributions,
-    totalPRs: graphData.contributionsCollection.totalPullRequestContributions,
+    publicRepos: userResponse.data.public_repos,
+    followers: userResponse.data.followers,
+    following: userResponse.data.following,
     totalRepos: repos.length,
   };
 
   return {
-    username: graphData.login,
-    name: graphData.name,
-    currentBio: graphData.bio,
+    username: userResponse.data.login,
+    name: userResponse.data.name,
+    currentBio: userResponse.data.bio,
     topLanguages,
     topProjects,
     activitySummary,

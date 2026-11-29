@@ -5,7 +5,7 @@ import { ArrowRightIcon, GitHubIcon, SparklesIcon } from "../Landing/icons";
 
 export interface LoginFormProps {
   onGithubLogin?: () => void;
-  onEmailSubmit?: (email: string) => void;
+  onEmailSubmit?: (email: string, password: string) => Promise<void> | void;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -22,13 +22,14 @@ export default function LoginForm({
   onEmailSubmit,
 }: LoginFormProps) {
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
   const errorId = useId();
   const navigate = useNavigate();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const message = validateEmail(email);
     setError(message);
@@ -38,8 +39,23 @@ export default function LoginForm({
       return;
     }
 
-    onEmailSubmit?.(email.trim());
-    navigate("/home");
+    if (!password) {
+      setError("Please enter your password.");
+      return;
+    }
+    if (!onEmailSubmit) {
+      navigate("/home");
+      return;
+    }
+    try {
+      await onEmailSubmit(email.trim(), password);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to log in.",
+      );
+    }
   };
 
   return (
@@ -100,6 +116,22 @@ export default function LoginForm({
           className={`h-[59px] w-full rounded-xl border bg-white px-5 text-[0.9375rem] text-folio-ink placeholder:text-folio-muted/70 focus:outline-2 focus:outline-offset-2 focus:outline-folio-purple ${
             error ? "border-red-500" : "border-gray-200"
           }`}
+        />
+
+        <label
+          htmlFor={`${inputId}-password`}
+          className="mt-4 mb-2 block pl-2 text-[0.9375rem] font-medium text-folio-ink">
+          Password
+        </label>
+        <input
+          id={`${inputId}-password`}
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          aria-invalid={Boolean(error && password)}
+          className="h-[59px] w-full rounded-xl border border-gray-200 bg-white px-5 text-[0.9375rem] text-folio-ink focus:outline-2 focus:outline-offset-2 focus:outline-folio-purple"
         />
 
         <p

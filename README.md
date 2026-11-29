@@ -21,12 +21,12 @@ Our goal is to help junior developers present their work effectively and build a
 
 ## 🛠️ Technologies
 
-- **Frontend:** React.js, TypeScript, Vite
+- **Frontend:** React, TypeScript, Vite
+- **Backend:** Node.js, Express, MongoDB, Mongoose
 - **Routing:** React Router
 - **Code Quality:** ESLint
 - **Version Control:** Git & GitHub
 
-*Additional technologies may be added as development progresses.*
 
 ## 👥 Team
 
@@ -59,25 +59,51 @@ Project documentation, design resources, and implementation details will be adde
    git clone YOUR_REPOSITORY_URL
    ```
 
-2. Navigate to the frontend directory:
+2. Configure and run the backend:
 
    ```bash
-   cd PortfolioGenie/frontend
-   ```
-
-3. Install dependencies:
-
-   ```bash
+   cd PortfolioGenie/backend
    npm install
+   Copy-Item .env.example .env
    ```
 
-4. Start the development server:
+   Set `MONGODB_URI` and a long random `JWT_SECRET` in `backend/.env`.
+   Set `AI_API_KEY` to enable AI generation. Start the API:
 
    ```bash
    npm run dev
    ```
 
-5. Open the local URL displayed in your terminal.
+3. In a separate terminal, install and start the frontend:
+
+   ```bash
+   cd PortfolioGenie/frontend
+   ```
+
+4. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+6. Open the local URL displayed in your terminal.
+
+The API listens on port `5000` by default. You can set `VITE_API_URL` in the
+frontend environment to point it at another API URL. Available API groups:
+
+- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
+- `GET /api/portfolio`, `PUT /api/portfolio` (Bearer token required)
+- `GET /api/github/repos?username=<github-username>`
+- `GET /api/github/analysis?username=<github-username>`
+- `POST /api/ai/generate` (Bearer token and configured AI provider required)
+
+The AI endpoint accepts `{ "task": "bio" | "project" | "assistant", "content": "..." }`.
 
 ## 🤝 Contributing
 

@@ -1,4 +1,11 @@
-import { useState, type KeyboardEvent } from "react";
+import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { generateAiContent } from "../services/ai.service";
+import {
+  analyzeGitHubProfile,
+  getGitHubRepos,
+  type GitHubAnalysis,
+  type GitHubRepository,
+} from "../services/github.service";
 import {
   ArrowRight,
   Bell,
@@ -15,12 +22,36 @@ const SUGGESTIONS = ["Polish bio", "Explain tech stack", "Repo to case study"];
 
 export default function FolioAssistant() {
   const [prompt, setPrompt] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [error, setError] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isRepoPickerOpen, setIsRepoPickerOpen] = useState(false);
+  const [githubUsername, setGithubUsername] = useState("");
+  const [repositories, setRepositories] = useState<GitHubRepository[]>([]);
+  const [githubAnalysis, setGithubAnalysis] = useState<GitHubAnalysis | null>(
+    null,
+  );
+  const [hasLoadedRepos, setHasLoadedRepos] = useState(false);
+  const [githubError, setGithubError] = useState("");
+  const [isLoadingRepos, setIsLoadingRepos] = useState(false);
 
-  const send = () => {
+  const send = async () => {
     const text = prompt.trim();
-    if (!text) return;
-    console.log("send:", text); // TODO: connect to your API
-    setPrompt("");
+    if (!text || isGenerating) return;
+    setError("");
+    setAnswer("");
+    setIsGenerating(true);
+    try {
+      setAnswer(await generateAiContent("assistant", text));
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to generate a response.",
+      );
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -29,6 +60,46 @@ export default function FolioAssistant() {
       e.preventDefault();
       send();
     }
+  };
+
+  const loadRepositories = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const username = githubUsername.trim();
+    if (!username || isLoadingRepos) return;
+
+    setGithubError("");
+    setRepositories([]);
+    setGithubAnalysis(null);
+    setHasLoadedRepos(false);
+    setIsLoadingRepos(true);
+    try {
+      const [repos, analysis] = await Promise.all([
+        getGitHubRepos(username),
+        analyzeGitHubProfile(username),
+      ]);
+      setRepositories(repos);
+      setGithubAnalysis(analysis);
+      setHasLoadedRepos(true);
+    } catch (requestError) {
+      setGithubError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to load GitHub repositories.",
+      );
+    } finally {
+      setIsLoadingRepos(false);
+    }
+  };
+
+  const attachRepository = (repo: GitHubRepository) => {
+    const languages =
+      githubAnalysis?.topLanguages
+        .map(({ language }) => language)
+        .join(", ") || "Not available";
+    setPrompt(
+      `${prompt.trim()}\n\nRepository: ${repo.name}\nDescription: ${repo.description || "No description"}\nURL: ${repo.url}\nPrimary language: ${repo.language || "Not specified"}\nStars: ${repo.stargazersCount}\nGitHub profile top languages: ${languages}`,
+    );
+    setIsRepoPickerOpen(false);
   };
 
   return (
@@ -129,6 +200,7 @@ export default function FolioAssistant() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                onClick={() => setIsRepoPickerOpen(true)}
                 className="rounded-md bg-[#2b2548] px-4 py-2 text-xs text-white transition-colors hover:bg-[#3a3260]"
               >
                 Attach Repo
@@ -152,6 +224,120 @@ export default function FolioAssistant() {
             </button>
           </div>
         </div>
+
+        {isRepoPickerOpen && (
+          <div
+            className="fixed inset-0 z-30 flex items-center justify-center bg-black/40 px-4"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                setIsRepoPickerOpen(false);
+              }
+            }}
+          >
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="github-repo-picker-title"
+              className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+            >
+              <h2
+                id="github-repo-picker-title"
+                className="text-lg font-semibold text-[#2b2548]"
+              >
+                Attach a GitHub repository
+              </h2>
+              <form onSubmit={loadRepositories} className="mt-4 flex gap-2">
+                <label className="sr-only" htmlFor="github-username">
+                  GitHub username
+                </label>
+                <input
+                  id="github-username"
+                  value={githubUsername}
+                  onChange={(event) => {
+                    setGithubUsername(event.target.value);
+                    setHasLoadedRepos(false);
+                    setRepositories([]);
+                    setGithubAnalysis(null);
+                  }}
+                  placeholder="GitHub username"
+                  autoComplete="username"
+                  required
+                  className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#6c4fe0]"
+                />
+                <button
+                  type="submit"
+                  disabled={isLoadingRepos}
+                  className="rounded-lg bg-[#6c4fe0] px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                >
+                  {isLoadingRepos ? "Loading..." : "Load repos"}
+                </button>
+              </form>
+
+              {githubError && (
+                <p className="mt-3 text-sm text-red-600" role="alert">
+                  {githubError}
+                </p>
+              )}
+              {githubAnalysis && (
+                <p className="mt-3 text-xs text-[#4a4466]">
+                  {githubAnalysis.activitySummary.publicRepos} public repos ·{" "}
+                  {githubAnalysis.activitySummary.followers} followers · Top
+                  languages:{" "}
+                  {githubAnalysis.topLanguages
+                    .map(({ language }) => language)
+                    .join(", ") || "Not available"}
+                </p>
+              )}
+
+              {repositories.length > 0 && (
+                <ul className="mt-4 max-h-64 space-y-2 overflow-y-auto">
+                  {repositories.map((repo) => (
+                    <li key={repo.id}>
+                      <button
+                        type="button"
+                        onClick={() => attachRepository(repo)}
+                        className="w-full rounded-lg border border-gray-200 p-3 text-left hover:border-[#6c4fe0]"
+                      >
+                        <span className="block text-sm font-medium text-[#2b2548]">
+                          {repo.name}
+                        </span>
+                        <span className="mt-1 block text-xs text-[#4a4466]">
+                          {repo.description || "No description"}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {hasLoadedRepos &&
+                !isLoadingRepos &&
+                !githubError &&
+                repositories.length === 0 && (
+                  <p className="mt-4 text-sm text-[#4a4466]">
+                    No public repositories found.
+                  </p>
+                )}
+
+              <button
+                type="button"
+                onClick={() => setIsRepoPickerOpen(false)}
+                className="mt-5 text-sm font-medium text-[#6c4fe0]"
+              >
+                Cancel
+              </button>
+            </section>
+          </div>
+        )}
+
+        {(answer || error || isGenerating) && (
+          <div
+            className="mt-5 w-full rounded-xl border border-[#e3def5] bg-[#faf9ff] p-4 text-sm leading-6"
+            aria-live="polite"
+          >
+            {isGenerating ? "Generating a response..." : error || answer}
+          </div>
+        )}
 
         <p className="mt-8 flex items-center gap-2 text-xs text-[#4a4466]">
           <Info className="h-3 w-3" />

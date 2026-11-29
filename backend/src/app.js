@@ -1,26 +1,29 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-// استيراد مسارات جيت هب بطريقة الـ import الحديثة
 import githubRoutes from "./routes/github.routes.js";
+import authRoutes from "./routes/auth.routes.js";
+import portfolioRoutes from "./routes/portfolio.routes.js";
+import aiRoutes from "./routes/ai.routes.js";
+import { errorHandler, notFoundHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
 
-// Security middleware
 app.use(helmet());
 
-// CORS configuration
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim());
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: allowedOrigins,
     credentials: true,
   })
 );
 
-// Parse JSON requests
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 
-// Health Check
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
@@ -28,7 +31,12 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// استخدام المسارات تحت البادئة /api/github
+app.use("/api/auth", authRoutes);
+app.use("/api/portfolio", portfolioRoutes);
 app.use("/api/github", githubRoutes);
+app.use("/api/ai", aiRoutes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;

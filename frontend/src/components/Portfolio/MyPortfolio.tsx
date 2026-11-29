@@ -18,6 +18,7 @@ export default function MyPortfolio() {
   const {
     draft,
     lastSaved,
+    syncError,
     updatePersonal,
     updateAbout,
     addSkill,
@@ -58,6 +59,11 @@ export default function MyPortfolio() {
         </div>
 
         <div className="mt-8 flex flex-col gap-8">
+          {syncError && (
+            <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              {syncError}
+            </p>
+          )}
           <PersonalInfoSection
             values={draft.personal}
             errors={errors}
