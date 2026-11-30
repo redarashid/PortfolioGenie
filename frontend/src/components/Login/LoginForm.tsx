@@ -58,6 +58,22 @@ export default function LoginForm({
     }
   };
 
+  const handleGitHubLogin = () => {
+    try {
+      if (!onGithubLogin) {
+        setError("GitHub sign-in is not available.");
+        return;
+      }
+      onGithubLogin();
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to start GitHub sign-in.",
+      );
+    }
+  };
+
   return (
     <div className="w-full max-w-[488px] text-center font-grotesk">
       <span className="mx-auto grid size-[69px] place-items-center rounded-[1.25rem] bg-folio-purple text-white">
@@ -83,15 +99,7 @@ export default function LoginForm({
 
       <button
         type="button"
-        onClick={() => {
-          if (onGithubLogin) {
-            onGithubLogin();
-          } else {
-            setError(
-              "GitHub sign-in is not configured yet. Please use email and password.",
-            );
-          }
-        }}
+        onClick={handleGitHubLogin}
         className="mt-6 flex h-[59px] w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-folio-ink text-[0.9375rem] font-medium text-white transition hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-folio-ink">
         <GitHubIcon className="size-6" />
         Continue with GitHub

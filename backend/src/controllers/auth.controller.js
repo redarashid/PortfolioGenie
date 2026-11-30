@@ -1,4 +1,6 @@
 import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
+import axios from "axios";
 import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
 
@@ -84,6 +86,95 @@ export async function login(req, res, next) {
         success: false,
         error: { message: "Email or password is incorrect" },
       });
+    }
+
+    return res.json(toAuthResponse(user));
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function githubOAuth(req, res, next) {
+  try {
+    const code = typeof req.body?.code === "string" ? req.body.code : "";
+    if (!code || code.length > 512) {
+      return res.status(400).json({
+        success: false,
+        error: { message: "A valid GitHub authorization code is required" },
+      });
+    }
+
+    const clientId = process.env.GITHUB_CLIENT_ID;
+    const clientSecret = process.env.GITHUB_CLIENT_SECRET;
+    if (!clientId || !clientSecret) {
+      return res.status(503).json({
+        success: false,
+        error: { message: "GitHub sign-in is not configured on this server" },
+      });
+    }
+
+    const callbackUrl =
+      process.env.GITHUB_CALLBACK_URL ||
+      "http://localhost:5173/auth/github/callback";
+    const tokenResponse = await axios.post(
+      "https://github.com/login/oauth/access_token",
+      {
+        client_id: clientId,
+        client_secret: clientSecret,
+        code,
+        redirect_uri: callbackUrl,
+      },
+      {
+        headers: { Accept: "application/json" },
+        timeout: 15000,
+      },
+    );
+    const accessToken = tokenResponse.data?.access_token;
+    if (!accessToken) {
+      return res.status(401).json({
+        success: false,
+        error: { message: "GitHub authorization failed or expired" },
+      });
+    }
+
+    const githubHeaders = {
+      Authorization: `Bearer ${accessToken}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    };
+    const [profileResponse, emailsResponse] = await Promise.all([
+      axios.get("https://api.github.com/user", {
+        headers: githubHeaders,
+        timeout: 15000,
+      }),
+      axios.get("https://api.github.com/user/emails", {
+        headers: githubHeaders,
+        timeout: 15000,
+      }),
+    ]);
+
+    const verifiedEmail = emailsResponse.data.find(
+      (email) => email.primary && email.verified,
+    )?.email;
+    if (typeof verifiedEmail !== "string" || !emailPattern.test(verifiedEmail)) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          message: "Add and verify an email address on your GitHub account, then try again",
+        },
+      });
+    }
+
+    const email = verifiedEmail.toLowerCase();
+    let user = await User.findOne({ email });
+    if (!user) {
+      const name =
+        typeof profileResponse.data.name === "string" &&
+        profileResponse.data.name.trim()
+          ? profileResponse.data.name.trim()
+          : profileResponse.data.login;
+      const password = await bcrypt.hash(randomBytes(32).toString("hex"), 12);
+      user = await User.create({ name, email, password });
     }
 
     return res.json(toAuthResponse(user));

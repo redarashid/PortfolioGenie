@@ -7,6 +7,7 @@ import {
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { generateAiContent } from "../services/ai.service";
 import { logoutAccount } from "../services/auth.service";
+import { usePortfolioDraft } from "../components/Portfolio/usePortfolioDraft";
 import {
   analyzeGitHubProfile,
   getGitHubRepos,
@@ -30,10 +31,14 @@ const SUGGESTIONS = ["Polish bio", "Explain tech stack", "Repo to case study"];
 export default function FolioAssistant() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { saveProject, syncError, isLoading: isLoadingPortfolio } = usePortfolioDraft();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const [prompt, setPrompt] = useState(() => searchParams.get("prompt") || "");
   const [answer, setAnswer] = useState("");
+  const [selectedRepo, setSelectedRepo] = useState<GitHubRepository | null>(null);
   const [error, setError] = useState("");
+  const [projectError, setProjectError] = useState("");
+  const [isAddingProject, setIsAddingProject] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isRepoPickerOpen, setIsRepoPickerOpen] = useState(
     () => searchParams.get("attachRepo") === "1",
@@ -58,7 +63,18 @@ export default function FolioAssistant() {
     setAnswer("");
     setIsGenerating(true);
     try {
-      setAnswer(await generateAiContent("assistant", text));
+      setAnswer(
+        await generateAiContent(
+          selectedRepo ? "project" : "assistant",
+          selectedRepo
+            ? JSON.stringify({
+                repository: selectedRepo,
+                githubUsername,
+                request: text,
+              })
+            : text,
+        ),
+      );
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -125,7 +141,34 @@ export default function FolioAssistant() {
     setPrompt(
       `${prompt.trim()}\n\nRepository: ${repo.name}\nDescription: ${repo.description || "No description"}\nURL: ${repo.url}\nPrimary language: ${repo.language || "Not specified"}\nStars: ${repo.stargazersCount}\nGitHub profile top languages: ${languages}`,
     );
+    setSelectedRepo(repo);
+    setAnswer("");
+    setProjectError("");
     setIsRepoPickerOpen(false);
+  };
+
+  const addGeneratedProject = async () => {
+    if (!selectedRepo || !answer || isAddingProject) return;
+    setProjectError("");
+    setIsAddingProject(true);
+    try {
+      const saved = await saveProject({
+        id: String(selectedRepo.id),
+        name: selectedRepo.name,
+        description: answer,
+        url: selectedRepo.url,
+        language: selectedRepo.language,
+      });
+      if (saved) navigate("/my-portfolio");
+    } catch (requestError) {
+      setProjectError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to add this project to your portfolio.",
+      );
+    } finally {
+      setIsAddingProject(false);
+    }
   };
 
   return (
@@ -219,7 +262,7 @@ export default function FolioAssistant() {
                   type="button"
                   onClick={() => {
                     logoutAccount();
-                    navigate("/login");
+                    navigate("/logout");
                   }}
                   className="w-full rounded px-3 py-2 text-left text-red-600 hover:bg-gray-100"
                 >
@@ -466,6 +509,32 @@ export default function FolioAssistant() {
             aria-live="polite"
           >
             {isGenerating ? "Generating a response..." : error || answer}
+          </div>
+        )}
+        {answer && selectedRepo && (
+          <div className="mt-3 w-full">
+            {syncError && (
+              <p className="mb-2 text-sm text-red-600" role="alert">
+                {syncError}
+              </p>
+            )}
+            {projectError && (
+              <p className="mb-2 text-sm text-red-600" role="alert">
+                {projectError}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => void addGeneratedProject()}
+              disabled={isAddingProject || isLoadingPortfolio}
+              className="rounded-lg bg-[#6c4fe0] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#5b3fd0] disabled:opacity-60"
+            >
+              {isLoadingPortfolio
+                ? "Loading portfolio..."
+                : isAddingProject
+                  ? "Saving project..."
+                  : "Add project to portfolio"}
+            </button>
           </div>
         )}
 

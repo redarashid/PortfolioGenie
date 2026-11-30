@@ -15,6 +15,8 @@ import {
 } from "./portfolioData";
 import { usePortfolioDraft } from "./usePortfolioDraft";
 import SocialLinksSection from "./SocialLinksSection";
+import SectionCard from "./SectionCard";
+import { FolderIcon } from "../Workspace/icons";
 
 export default function MyPortfolio() {
   const {
@@ -31,6 +33,8 @@ export default function MyPortfolio() {
     addEducation,
     updateEducation,
     removeEducation,
+    updateProject,
+    removeProject,
     updateSocialLinks,
     saveNow,
   } = usePortfolioDraft();
@@ -43,9 +47,9 @@ export default function MyPortfolio() {
   const errors = showErrors ? getErrors(draft) : {};
   const completed = countCompletedSections(draft);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setShowErrors(true);
-    saveNow();
+    await saveNow();
   };
 
   const handleGenerateAbout = async () => {
@@ -74,9 +78,8 @@ export default function MyPortfolio() {
     }
   };
 
-  const handlePreview = () => {
-    void saveNow();
-    navigate("/preview");
+  const handlePreview = async () => {
+    if (await saveNow()) navigate("/preview");
   };
 
   return (
@@ -134,6 +137,67 @@ export default function MyPortfolio() {
             onUpdate={updateEducation}
             onRemove={removeEducation}
           />
+          <SectionCard
+            id="projects"
+            icon={<FolderIcon className="size-6" />}
+            title="Projects"
+            description="Projects imported from GitHub and ready to showcase."
+          >
+            {draft.projects.length ? (
+              <ul className="space-y-5">
+                {draft.projects.map((project) => (
+                  <li
+                    key={project.id}
+                    className="rounded-xl border border-gray-200 p-4"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-semibold text-folio-ink">
+                          {project.name}
+                        </h3>
+                        <p className="mt-1 text-sm text-folio-muted">
+                          {project.language || "Language not specified"}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeProject(project.id)}
+                        className="text-sm font-medium text-red-600 hover:underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <label className="mt-4 block text-sm font-medium text-folio-ink">
+                      Project description
+                      <textarea
+                        value={project.description}
+                        onChange={(event) =>
+                          updateProject(project.id, {
+                            description: event.target.value,
+                          })
+                        }
+                        rows={3}
+                        className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-folio-purple focus:outline-none"
+                      />
+                    </label>
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-3 inline-block text-sm font-medium text-folio-purple underline"
+                    >
+                      View repository
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-folio-muted">
+                No projects yet. Open Folio AI and choose a GitHub repository to
+                add one.
+              </p>
+            )}
+          </SectionCard>
           <SocialLinksSection
             values={draft.socialLinks}
             onChange={updateSocialLinks}

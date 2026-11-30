@@ -68,7 +68,9 @@ Project documentation, design resources, and implementation details will be adde
    ```
 
    Set `MONGODB_URI` and a long random `JWT_SECRET` in `backend/.env`.
-   Set `AI_API_KEY` to enable AI generation. Start the API:
+   Set `AI_API_KEY` to enable AI generation. For GitHub sign-in, set
+   `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `GITHUB_CALLBACK_URL` using
+   the values from a GitHub OAuth App. Start the API:
 
    ```bash
    npm run dev
@@ -78,6 +80,7 @@ Project documentation, design resources, and implementation details will be adde
 
    ```bash
    cd PortfolioGenie/frontend
+   Copy-Item .env.example .env
    ```
 
 4. Install dependencies:
@@ -85,6 +88,11 @@ Project documentation, design resources, and implementation details will be adde
    ```bash
    npm install
    ```
+
+   Set `VITE_GITHUB_CLIENT_ID` in `frontend/.env` to the same OAuth App client ID.
+   The frontend and backend callback URL values must match. For local development,
+   use `http://localhost:5173/auth/github/callback` as the callback URL in the
+   GitHub OAuth App settings.
 
 5. Start the development server:
 
@@ -98,6 +106,7 @@ The API listens on port `5000` by default. You can set `VITE_API_URL` in the
 frontend environment to point it at another API URL. Available API groups:
 
 - `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
+- `POST /api/auth/github` (GitHub OAuth code exchange)
 - `GET /api/portfolio`, `PUT /api/portfolio` (Bearer token required)
 - `GET /api/github/repos?username=<github-username>`
 - `GET /api/github/analysis?username=<github-username>`

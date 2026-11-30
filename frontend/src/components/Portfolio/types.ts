@@ -57,6 +57,14 @@ export interface SocialLinks {
   behance: string;
 }
 
+export interface PortfolioProject {
+  id: string;
+  name: string;
+  description: string;
+  url: string;
+  language: string | null;
+}
+
 export interface PortfolioDraft {
   personal: PersonalInfo;
   about: AboutInfo;
@@ -64,6 +72,7 @@ export interface PortfolioDraft {
   experiences: WorkExperience[];
   education: Education[];
   socialLinks: SocialLinks;
+  projects: PortfolioProject[];
 }
 
 export type FormErrors = Partial<

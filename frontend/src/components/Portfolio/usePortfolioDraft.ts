@@ -8,6 +8,7 @@ import type {
   WorkExperience,
   Education,
   SocialLinks,
+  PortfolioProject,
 } from "./types";
 import { hasAuthToken } from "../../services/auth.service";
 import { getPortfolio, savePortfolio } from "../../services/portfolio.service";
@@ -58,6 +59,7 @@ function readStoredDraft(): StoredDraft | null {
           ...edu,
         })),
         socialLinks: { ...emptySocialLinks, ...parsed.draft.socialLinks },
+        projects: parsed.draft.projects ?? [],
       },
     };
   } catch {
@@ -91,6 +93,7 @@ export function usePortfolioDraft() {
     stored ? new Date(stored.savedAt) : null,
   );
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(hasAuthToken);
   const initialDraft = useRef(draft);
 
   const persist = useCallback((value: PortfolioDraft) => {
@@ -117,6 +120,7 @@ export function usePortfolioDraft() {
           if (current !== initialDraft.current) return current;
           return {
             ...remoteDraft,
+            projects: remoteDraft.projects ?? [],
             experiences:
               remoteDraft.experiences.length > 0
                 ? remoteDraft.experiences
@@ -135,6 +139,9 @@ export function usePortfolioDraft() {
             error instanceof Error ? error.message : "Unable to load your portfolio.",
           );
         }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
       });
 
     return () => {
@@ -237,17 +244,62 @@ const removeEducation = useCallback((id: string) => {
     education: prev.education.filter((item) => item.id !== id),
   }));
 }, []);
-  const saveNow = useCallback(async () => {
-    persist(draft);
-    if (!hasAuthToken()) return;
+const updateProject = useCallback(
+  (id: string, patch: Partial<PortfolioProject>) => {
+    setDraft((prev) => ({
+      ...prev,
+      projects: prev.projects.map((project) =>
+        project.id === id ? { ...project, ...patch } : project,
+      ),
+    }));
+  },
+  [],
+);
+const removeProject = useCallback((id: string) => {
+  setDraft((prev) => ({
+    ...prev,
+    projects: prev.projects.filter((project) => project.id !== id),
+  }));
+}, []);
+const saveProject = useCallback(
+  async (project: PortfolioProject): Promise<boolean> => {
+    const updatedDraft = {
+      ...draft,
+      projects: [
+        ...draft.projects.filter((existing) => existing.id !== project.id),
+        project,
+      ],
+    };
+    setDraft(updatedDraft);
+    persist(updatedDraft);
+    if (!hasAuthToken()) return true;
 
     try {
-      await savePortfolio(draft);
+      await savePortfolio(updatedDraft);
       setSyncError(null);
+      return true;
     } catch (error) {
       setSyncError(
         error instanceof Error ? error.message : "Unable to sync your portfolio.",
       );
+      return false;
+    }
+  },
+  [draft, persist],
+);
+  const saveNow = useCallback(async () => {
+    persist(draft);
+  if (!hasAuthToken()) return true;
+
+    try {
+      await savePortfolio(draft);
+      setSyncError(null);
+    return true;
+    } catch (error) {
+      setSyncError(
+        error instanceof Error ? error.message : "Unable to sync your portfolio.",
+      );
+    return false;
     }
   }, [draft, persist]);
 
@@ -255,6 +307,7 @@ const removeEducation = useCallback((id: string) => {
     draft,
     lastSaved,
     syncError,
+    isLoading,
     updatePersonal,
     updateAbout,
     addSkill,
@@ -265,6 +318,9 @@ const removeEducation = useCallback((id: string) => {
     addEducation,
     updateEducation,
     removeEducation,
+    updateProject,
+    removeProject,
+    saveProject,
     updateSocialLinks,
     saveNow,
   };

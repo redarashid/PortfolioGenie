@@ -19,7 +19,7 @@ interface NavItem {
 
 interface QuickAction {
   label: string;
-  prompt: string;
+  href: string;
   icon: IconComponent;
 }
 
@@ -120,17 +120,17 @@ const NAV_ITEMS: NavItem[] = [
 const QUICK_ACTIONS: QuickAction[] = [
   {
     label: "Create my portfolio",
-    prompt: "Create my portfolio from my GitHub projects",
+    href: "/ai?attachRepo=1",
     icon: BoltIcon,
   },
   {
     label: "Improve my About Me",
-    prompt: "Improve my About Me section",
+    href: `/ai?prompt=${encodeURIComponent("Improve my About Me section")}`,
     icon: DatabaseIcon,
   },
   {
     label: "Enhance my project descriptions",
-    prompt: "Enhance my project descriptions",
+    href: `/ai?prompt=${encodeURIComponent("Enhance my project descriptions")}`,
     icon: PenIcon,
   },
 ];
@@ -249,7 +249,7 @@ function Topbar({
                 type="button"
                 onClick={() => {
                   logoutAccount();
-                  navigate("/login");
+                  navigate("/logout");
                 }}
                 className="block w-full rounded px-3 py-2 text-left text-red-600 hover:bg-slate-100">
                 Log out
@@ -437,15 +437,14 @@ export default function HomePage() {
                 )}
 
                 <ul className="mt-5 flex flex-wrap justify-center gap-3">
-                  {QUICK_ACTIONS.map(({ label, prompt: text, icon: Icon }) => (
+                  {QUICK_ACTIONS.map(({ label, href, icon: Icon }) => (
                     <li key={label}>
-                      <button
-                        type="button"
-                        onClick={() => setPrompt(text)}
+                      <Link
+                        to={href}
                         className="flex items-center gap-2 rounded-lg bg-black/20 px-4 py-2 text-xs text-white/90 transition-colors hover:bg-black/35">
                         <Icon className="h-3.5 w-3.5" />
                         {label}
-                      </button>
+                      </Link>
                     </li>
                   ))}
                 </ul>

@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { registerAccount } from "../services/auth.service";
+import {
+  registerAccount,
+  startGitHubLogin,
+} from "../services/auth.service";
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -19,7 +22,7 @@ export default function RegisterPage() {
     setIsSubmitting(true);
     try {
       await registerAccount(formData);
-      navigate("/my-portfolio");
+      navigate("/home");
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -94,12 +97,15 @@ export default function RegisterPage() {
           <button
             type='button'
             onClick={() => {
-              setError(
-                "GitHub sign-in is not configured yet. Please use the email form.",
-              );
-              document
-                .getElementById("register-form")
-                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+              try {
+                startGitHubLogin();
+              } catch (requestError) {
+                setError(
+                  requestError instanceof Error
+                    ? requestError.message
+                    : "Unable to start GitHub sign-in.",
+                );
+              }
             }}
             className='w-full flex items-center justify-center gap-3 rounded-xl bg-[#13111C] py-3.5 px-4 text-xs font-medium text-white shadow-md transition hover:bg-gray-800'
           >

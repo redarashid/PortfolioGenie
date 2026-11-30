@@ -52,6 +52,40 @@ export default function PreviewPage() {
         </section>
 
         <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <section className="rounded-2xl bg-white p-6 shadow-sm md:col-span-2">
+            <h2 className="text-lg font-semibold">Projects</h2>
+            {draft.projects.length ? (
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                {draft.projects.map((project) => (
+                  <li
+                    key={project.id}
+                    className="rounded-xl border border-gray-200 p-4"
+                  >
+                    <h3 className="font-medium">{project.name}</h3>
+                    {project.language && (
+                      <p className="mt-1 text-sm text-gray-500">
+                        {project.language}
+                      </p>
+                    )}
+                    <p className="mt-3 text-sm leading-6 text-gray-600">
+                      {project.description}
+                    </p>
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-3 inline-block text-sm font-medium text-[#6753db] underline"
+                    >
+                      View project
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-gray-500">No projects added yet.</p>
+            )}
+          </section>
+
           <section className="rounded-2xl bg-white p-6 shadow-sm">
             <h2 className="text-lg font-semibold">Skills</h2>
             {skills.length ? (

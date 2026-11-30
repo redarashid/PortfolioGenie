@@ -11,7 +11,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
 
   const handleLogout = () => {
     logoutAccount();
-    navigate("/login");
+    navigate("/logout");
   };
 
   return (

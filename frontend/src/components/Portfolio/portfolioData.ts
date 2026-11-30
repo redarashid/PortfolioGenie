@@ -69,6 +69,7 @@ export const emptyDraft: PortfolioDraft = {
   experiences: [],
   education: [],
   socialLinks: emptySocialLinks,
+  projects: [],
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
