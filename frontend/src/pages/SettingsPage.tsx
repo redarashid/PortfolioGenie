@@ -25,7 +25,7 @@ export default function SettingsPage() {
         </p>
 
         <div className="mt-8 grid max-w-5xl gap-5">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="motion-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-center gap-2">
               <CircleUserRound className="size-5 text-folio-purple" aria-hidden="true" />
               <h2 className="text-lg font-semibold text-folio-ink">Account</h2>
@@ -54,7 +54,7 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="motion-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-center gap-2">
               <Bell className="size-5 text-folio-purple" aria-hidden="true" />
               <h2 className="text-lg font-semibold text-folio-ink">Notifications</h2>
@@ -82,7 +82,7 @@ export default function SettingsPage() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="motion-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="size-5 text-folio-purple" aria-hidden="true" />
               <h2 className="text-lg font-semibold text-folio-ink">Portfolio</h2>

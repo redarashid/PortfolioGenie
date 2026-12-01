@@ -223,7 +223,7 @@ function Topbar({
         <IconButton
           label="Help"
           icon={HelpIcon}
-          onClick={() => navigate("/ai")}
+          onClick={() => navigate("/help")}
         />
 
         <div className="relative">

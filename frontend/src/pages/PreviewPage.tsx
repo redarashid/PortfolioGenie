@@ -198,7 +198,8 @@ export default function PreviewPage() {
                         id: accountUser?.id || "portfolio-preview",
                         name: displayName,
                         email: displayEmail,
-                        avatarUrl: accountUser?.avatarUrl,
+                        avatarUrl:
+                          draft.personal.profileImage || accountUser?.avatarUrl,
                       }}
                       className="size-32 border-4 border-[#25243d] text-4xl"
                     />

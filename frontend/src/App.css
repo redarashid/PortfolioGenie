@@ -10,3 +10,194 @@
     --color-folio-dark: #271f3f;
     --color-folio-card: #352e4b;
 }
+
+:root {
+  --folio-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 20px;
+}
+
+.page-transition-shell {
+  position: relative;
+  min-height: 100%;
+  animation: folio-page-enter 440ms var(--folio-motion-ease) both;
+}
+
+@keyframes folio-page-enter {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.page-transition-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 45%, rgb(124 92 255 / 13%), transparent 34%),
+    rgb(20 15 35 / 24%);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  animation: folio-loader-overlay 560ms ease both;
+}
+
+.page-transition-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 18px;
+  color: #271f3f;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 18px 56px rgb(18 12 35 / 22%);
+  animation: folio-loader-card 420ms var(--folio-motion-ease) both;
+}
+
+.page-transition-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  color: white;
+  background: linear-gradient(135deg, #7c5cff, #5c43cf);
+  box-shadow: 0 6px 18px rgb(124 92 255 / 30%);
+}
+
+.page-transition-spinner {
+  color: #6c5ce7;
+  animation: folio-spinner 800ms linear infinite;
+}
+
+@keyframes folio-loader-overlay {
+  0% {
+    opacity: 0;
+    visibility: visible;
+  }
+
+  14%,
+  72% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes folio-loader-card {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes folio-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+button:not(:disabled) {
+  transition:
+    transform 180ms var(--folio-motion-ease),
+    filter 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+a[href] {
+  transition:
+    transform 180ms var(--folio-motion-ease),
+    color 180ms ease,
+    opacity 180ms ease;
+}
+
+a[href]:active {
+  opacity: 0.82;
+}
+
+.motion-card {
+  transition:
+    transform 260ms var(--folio-motion-ease),
+    box-shadow 260ms var(--folio-motion-ease),
+    border-color 260ms ease;
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(24px) scale(0.985);
+  transition:
+    opacity 620ms var(--folio-motion-ease),
+    transform 620ms var(--folio-motion-ease);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .motion-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgb(34 24 61 / 18%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page-transition-shell {
+    animation: none;
+  }
+
+  .page-transition-loader {
+    display: none;
+  }
+
+  button:not(:disabled),
+  a[href],
+  .motion-card {
+    transition: none;
+  }
+
+  .scroll-reveal,
+  .scroll-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  button:not(:disabled):active,
+  a[href]:active,
+  .motion-card:hover {
+    transform: none;
+    opacity: 1;
+  }
+}

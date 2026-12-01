@@ -79,7 +79,7 @@ export default function Topbar({
         <button
           type="button"
           aria-label="Help"
-          onClick={() => navigate("/ai")}
+          onClick={() => navigate("/help")}
           className={iconButton}
         >
           <HelpCircleIcon className="size-5" />

@@ -193,6 +193,11 @@ export function usePortfolioDraft() {
 
         const normalizedRemoteDraft = {
           ...remoteDraft,
+          personal: {
+            ...emptyDraft.personal,
+            ...remoteDraft.personal,
+            profileImage: remoteDraft.personal.profileImage ?? "",
+          },
           projects: remoteDraft.projects ?? [],
           experiences:
             remoteDraft.experiences.length > 0

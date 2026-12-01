@@ -106,7 +106,7 @@ export default function MyProjectsPage() {
             {filteredProjects.map((project) => (
               <li
                 key={project.id}
-                className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="motion-card flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
               >
                 <div className="flex items-start gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-50 text-folio-purple">

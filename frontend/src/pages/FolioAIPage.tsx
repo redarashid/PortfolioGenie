@@ -11,6 +11,7 @@ import useAuthUser from "../hooks/useAuthUser";
 import UserAvatar from "../components/common/UserAvatar";
 import NotificationBell from "../components/common/NotificationBell";
 import { addNotification } from "../services/notification.service";
+import Sidebar from "../components/Workspace/Sidebar";
 import { usePortfolioDraft } from "../components/Portfolio/usePortfolioDraft";
 import {
   analyzeGitHubProfile,
@@ -27,6 +28,7 @@ import {
   Menu,
   Search,
   Sparkles,
+  X,
 } from "lucide-react";
 
 const SUGGESTIONS = ["Polish bio", "Explain tech stack", "Repo to case study"];
@@ -217,6 +219,15 @@ export default function FolioAssistant() {
             <Crown className="h-5 w-5 fill-amber-400 text-amber-500" />
             Upgrade
           </button>
+          <button
+            type="button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+            className="grid size-10 place-items-center rounded-lg text-white/80 transition hover:bg-white/10 hover:text-white lg:hidden"
+          >
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
         </div>
 
         <div className="flex items-center gap-5 sm:gap-7">
@@ -241,10 +252,7 @@ export default function FolioAssistant() {
           <button
             type="button"
             aria-label="Help"
-            onClick={() => {
-              setPrompt((current) => current || "How can I improve my portfolio?");
-              promptRef.current?.focus();
-            }}
+            onClick={() => navigate("/help")}
             className="text-white/40 hover:text-white/70"
           >
             <CircleHelp className="h-6 w-6" />
@@ -300,51 +308,17 @@ export default function FolioAssistant() {
         </div>
       </header>
 
-      {/* Menu toggle */}
-      <div className="px-6 pt-5 sm:px-8">
-        <button
-          type="button"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-          className="text-[#4a4466]"
-        >
-          <Menu className="h-6 w-6" />
-        </button>
-        {menuOpen && (
-          <nav
-            aria-label="Main navigation"
-            className="absolute left-6 z-20 mt-2 flex min-w-48 flex-col rounded-xl bg-white p-2 shadow-xl sm:left-8"
-          >
-            <Link to="/home" className="rounded-lg px-3 py-2 text-sm hover:bg-gray-100">
-              Home
-            </Link>
-            <Link to="/my-portfolio" className="rounded-lg px-3 py-2 text-sm hover:bg-gray-100">
-              My Portfolio
-            </Link>
-            <Link
-              to="/my-projects"
-              onClick={() => setMenuOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm hover:bg-gray-100"
-            >
-              My Projects
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setIsRepoPickerOpen(true);
-              }}
-              className="rounded-lg px-3 py-2 text-left text-sm hover:bg-gray-100"
-            >
-              Import GitHub repository
-            </button>
-          </nav>
-        )}
-      </div>
-
-      {/* Hero + composer */}
-      <main className="mx-auto flex w-full max-w-[600px] flex-1 flex-col items-center px-5 pb-10 pt-16 sm:pt-24">
+      <div className="flex flex-1">
+        <Sidebar
+          open={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          onLogout={() => {
+            logoutAccount();
+            navigate("/logout");
+          }}
+        />
+        {/* Hero + composer */}
+        <main className="mx-auto flex w-full max-w-[600px] flex-1 flex-col items-center px-5 pb-10 pt-16 sm:pt-24">
         <span className="mb-5 flex h-5 w-5 items-center justify-center rounded-[5px] bg-[#6c4fe0]">
           <Sparkles className="h-3 w-3 text-white" />
         </span>
@@ -603,7 +577,8 @@ export default function FolioAssistant() {
           <Info className="h-3 w-3" />
           Shift + Enter for new line • Markdown supported
         </p>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

@@ -18,7 +18,7 @@ export default function FeatureCard({
   href,
 }: FeatureCardProps) {
   return (
-    <article className="h-full rounded-3xl border border-white/10 bg-folio-card p-6 pb-7 xl:p-8 xl:pb-10">
+    <article className="motion-card h-full rounded-3xl border border-white/10 bg-folio-card p-6 pb-7 xl:p-8 xl:pb-10">
       <div className="mb-11 xl:mb-16 flex items-start justify-between">
         <span className="grid size-11 place-items-center rounded-xl bg-folio-purple text-white">
           {icon}

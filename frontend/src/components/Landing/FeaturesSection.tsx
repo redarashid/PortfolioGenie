@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import FeatureCard from "./FeatureCard";
+import ScrollReveal from "./ScrollReveal";
 import { GitHubIcon, LayersIcon, SparklesIcon } from "./icons";
 
 interface Feature {
@@ -70,9 +71,11 @@ export default function FeaturesSection() {
         </div>
 
         <ul className="grid grid-cols-1 gap-6 md:grid-cols-3 xl:gap-8">
-          {features.map((feature) => (
+          {features.map((feature, index) => (
             <li key={feature.id}>
-              <FeatureCard {...feature} />
+              <ScrollReveal delay={index * 100}>
+                <FeatureCard {...feature} />
+              </ScrollReveal>
             </li>
           ))}
         </ul>

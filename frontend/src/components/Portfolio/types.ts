@@ -12,6 +12,7 @@ export interface PersonalInfo {
   phone: string;
   location: string;
   country: string;
+  profileImage: string;
 }
 
 export interface AboutInfo {

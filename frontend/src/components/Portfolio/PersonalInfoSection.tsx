@@ -27,7 +27,10 @@ export default function PersonalInfoSection({
       description="Provide your basic contact and professional identity."
       aside={<SectionBadge>SEC. 01</SectionBadge>}
     >
-      <AvatarUploader />
+      <AvatarUploader
+        value={values.profileImage}
+        onChange={(profileImage) => onChange({ profileImage })}
+      />
 
       <div className="mt-8 grid gap-x-8 gap-y-6 md:grid-cols-2">
         <TextField

@@ -63,6 +63,7 @@ export const emptyDraft: PortfolioDraft = {
     phone: "",
     location: "",
     country: "",
+    profileImage: "",
   },
   about: { summary: "", objective: "" },
   skills: { languages: [], frameworks: [], tools: [], soft: [] },

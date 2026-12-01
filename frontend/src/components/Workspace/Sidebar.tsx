@@ -33,7 +33,7 @@ const mainItems: NavItem[] = [
 const supportItem: NavItem = {
   label: "Help & Support",
   icon: LifeBuoyIcon,
-  to: "/ai",
+  to: "/help",
 };
 
 const itemBase =

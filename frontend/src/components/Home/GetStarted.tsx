@@ -117,7 +117,7 @@ export default function GetStarted() {
           {steps.map(({ title, description, href, icon: Icon, complete, action }) => (
             <li
               key={title}
-              className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-5"
+              className="motion-card flex flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-5"
             >
               <span className="flex items-center justify-between">
                 <span className="grid size-10 place-items-center rounded-xl bg-[#7c5cff]/20 text-[#c2b7ff]">
