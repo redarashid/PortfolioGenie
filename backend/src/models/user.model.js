@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema(
       maxlength: 254,
     },
     password: { type: String, required: true, select: false },
+    avatarUrl: { type: String, default: "" },
   },
   { timestamps: true }
 );

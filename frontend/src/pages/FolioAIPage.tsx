@@ -7,6 +7,8 @@ import {
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { generateAiContent } from "../services/ai.service";
 import { logoutAccount } from "../services/auth.service";
+import useAuthUser from "../hooks/useAuthUser";
+import UserAvatar from "../components/common/UserAvatar";
 import { usePortfolioDraft } from "../components/Portfolio/usePortfolioDraft";
 import {
   analyzeGitHubProfile,
@@ -31,6 +33,7 @@ const SUGGESTIONS = ["Polish bio", "Explain tech stack", "Repo to case study"];
 export default function FolioAssistant() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user, error: userError } = useAuthUser();
   const { saveProject, syncError, isLoading: isLoadingPortfolio } = usePortfolioDraft();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const [prompt, setPrompt] = useState(() => searchParams.get("prompt") || "");
@@ -51,7 +54,7 @@ export default function FolioAssistant() {
   const [hasLoadedRepos, setHasLoadedRepos] = useState(false);
   const [githubError, setGithubError] = useState("");
   const [isLoadingRepos, setIsLoadingRepos] = useState(false);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => searchParams.get("search") || "");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -92,8 +95,7 @@ export default function FolioAssistant() {
     event.preventDefault();
     const query = search.trim();
     if (!query) return;
-    setPrompt(query);
-    void runPrompt(query);
+    setIsRepoPickerOpen(true);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -171,6 +173,17 @@ export default function FolioAssistant() {
     }
   };
 
+  const filteredRepositories = repositories.filter((repo) => {
+    const query = search.trim().toLowerCase();
+    return (
+      !query ||
+      [repo.name, repo.description || "", repo.language || ""]
+        .join(" ")
+        .toLowerCase()
+        .includes(query)
+    );
+  });
+
   return (
     <div className="flex min-h-screen flex-col bg-white font-sans text-[#2b2548]">
       {/* Top bar */}
@@ -201,7 +214,7 @@ export default function FolioAssistant() {
             className="hidden h-8 w-64 items-center gap-2.5 rounded-lg border border-white/70 px-3 text-white sm:flex lg:w-80"
           >
             <label className="sr-only" htmlFor="assistant-search">
-              Search projects and templates
+              Search GitHub repositories
             </label>
             <Search className="h-3.5 w-3.5 shrink-0" />
             <input
@@ -209,7 +222,7 @@ export default function FolioAssistant() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search projects or ask AI..."
+              placeholder="Search GitHub repositories..."
               className="w-full bg-transparent text-xs outline-none placeholder:text-white"
             />
           </form>
@@ -243,20 +256,37 @@ export default function FolioAssistant() {
           <div className="relative">
             <button
               type="button"
-              aria-label="Account"
+              aria-label={`Account${user?.name ? `: ${user.name}` : ""}`}
               aria-expanded={accountOpen}
               onClick={() => setAccountOpen((open) => !open)}
               className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#7a5cf0] bg-[#2a2147] text-sm font-semibold text-white"
             >
-              HT
+              <UserAvatar user={user} className="size-10" />
             </button>
             {accountOpen && (
-              <div className="absolute right-0 top-full z-30 mt-2 w-40 rounded-lg bg-white p-2 text-sm text-[#2b2548] shadow-xl">
+              <div className="absolute right-0 top-full z-30 mt-2 w-56 rounded-lg bg-white p-2 text-sm text-[#2b2548] shadow-xl">
+                <div className="border-b border-gray-100 px-3 py-2">
+                  <p className="truncate font-semibold">{user?.name || "Account"}</p>
+                  <p className="truncate text-xs text-gray-500">{user?.email || ""}</p>
+                </div>
+                {userError && (
+                  <p className="px-3 py-2 text-xs text-red-600" role="alert">
+                    {userError}
+                  </p>
+                )}
                 <Link
                   to="/my-portfolio"
+                  onClick={() => setAccountOpen(false)}
                   className="block rounded px-3 py-2 hover:bg-gray-100"
                 >
                   My portfolio
+                </Link>
+                <Link
+                  to="/my-portfolio#personal-info"
+                  onClick={() => setAccountOpen(false)}
+                  className="block rounded px-3 py-2 hover:bg-gray-100"
+                >
+                  Account settings
                 </Link>
                 <button
                   type="button"
@@ -463,8 +493,27 @@ export default function FolioAssistant() {
               )}
 
               {repositories.length > 0 && (
+                <div className="mt-4">
+                  <label
+                    className="mb-1 block text-xs font-medium text-[#4a4466]"
+                    htmlFor="repository-filter"
+                  >
+                    Filter repositories
+                  </label>
+                  <input
+                    id="repository-filter"
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Name, description, or language"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#6c4fe0]"
+                  />
+                </div>
+              )}
+
+              {filteredRepositories.length > 0 && (
                 <ul className="mt-4 max-h-64 space-y-2 overflow-y-auto">
-                  {repositories.map((repo) => (
+                  {filteredRepositories.map((repo) => (
                     <li key={repo.id}>
                       <button
                         type="button"
@@ -489,6 +538,15 @@ export default function FolioAssistant() {
                 repositories.length === 0 && (
                   <p className="mt-4 text-sm text-[#4a4466]">
                     No public repositories found.
+                  </p>
+                )}
+              {hasLoadedRepos &&
+                !isLoadingRepos &&
+                !githubError &&
+                repositories.length > 0 &&
+                filteredRepositories.length === 0 && (
+                  <p className="mt-4 text-sm text-[#4a4466]">
+                    No repositories match “{search}”.
                   </p>
                 )}
 

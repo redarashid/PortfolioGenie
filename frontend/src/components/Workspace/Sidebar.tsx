@@ -27,7 +27,7 @@ const mainItems: NavItem[] = [
   { label: "My Portfolio", icon: ContactIcon, to: "/my-portfolio" },
   { label: "My Projects", icon: FolderIcon, to: "/ai?attachRepo=1" },
   { label: "Folio AI", icon: SparklesIcon, to: "/ai" },
-  { label: "Settings", icon: SlidersIcon, to: "/my-portfolio#social-links" },
+  { label: "Settings", icon: SlidersIcon, to: "/my-portfolio#personal-info" },
 ];
 
 const supportItem: NavItem = {

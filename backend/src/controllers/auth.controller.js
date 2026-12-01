@@ -24,6 +24,7 @@ function toAuthResponse(user) {
         id: user._id,
         name: user.name,
         email: user.email,
+        avatarUrl: user.avatarUrl || null,
       },
     },
   };
@@ -173,8 +174,15 @@ export async function githubOAuth(req, res, next) {
         profileResponse.data.name.trim()
           ? profileResponse.data.name.trim()
           : profileResponse.data.login;
+      const avatarUrl =
+        typeof profileResponse.data.avatar_url === "string"
+          ? profileResponse.data.avatar_url
+          : "";
       const password = await bcrypt.hash(randomBytes(32).toString("hex"), 12);
-      user = await User.create({ name, email, password });
+      user = await User.create({ name, email, password, avatarUrl });
+    } else if (typeof profileResponse.data.avatar_url === "string") {
+      user.avatarUrl = profileResponse.data.avatar_url;
+      await user.save();
     }
 
     return res.json(toAuthResponse(user));
@@ -185,14 +193,22 @@ export async function githubOAuth(req, res, next) {
 
 export async function getCurrentUser(req, res, next) {
   try {
-    const user = await User.findById(req.userId).select("name email");
+    const user = await User.findById(req.userId).select("name email avatarUrl");
     if (!user) {
       return res.status(401).json({
         success: false,
         error: { message: "The account for this token no longer exists" },
       });
     }
-    return res.json({ success: true, data: user });
+    return res.json({
+      success: true,
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        avatarUrl: user.avatarUrl || null,
+      },
+    });
   } catch (error) {
     return next(error);
   }

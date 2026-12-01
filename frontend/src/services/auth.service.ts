@@ -4,6 +4,7 @@ export interface AuthUser {
   id: string;
   name: string;
   email: string;
+  avatarUrl?: string | null;
 }
 
 interface AuthResponse {
@@ -12,6 +13,7 @@ interface AuthResponse {
 }
 
 const GITHUB_STATE_KEY = "folio:github-oauth-state";
+const AUTH_USER_STORAGE_KEY = "folio:auth-user";
 
 export interface AuthCredentials {
   email: string;
@@ -20,7 +22,33 @@ export interface AuthCredentials {
 
 function saveAuthResponse(response: AuthResponse): AuthUser {
   localStorage.setItem("folio:auth-token", response.data.token);
+  localStorage.setItem(
+    AUTH_USER_STORAGE_KEY,
+    JSON.stringify(response.data.user),
+  );
   return response.data.user;
+}
+
+export function readAuthUser(): AuthUser | null {
+  try {
+    const user = JSON.parse(
+      localStorage.getItem(AUTH_USER_STORAGE_KEY) || "null",
+    ) as AuthUser | null;
+    return user &&
+      typeof user.id === "string" &&
+      typeof user.name === "string" &&
+      typeof user.email === "string"
+      ? user
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getCurrentUser(): Promise<AuthUser> {
+  const response = await apiRequest<{ success: true; data: AuthUser }>("/auth/me");
+  localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(response.data));
+  return response.data;
 }
 
 export function startGitHubLogin(): void {
@@ -78,6 +106,7 @@ export async function loginAccount(
 
 export function logoutAccount(): void {
   localStorage.removeItem("folio:auth-token");
+  localStorage.removeItem(AUTH_USER_STORAGE_KEY);
 }
 
 export function hasAuthToken(): boolean {

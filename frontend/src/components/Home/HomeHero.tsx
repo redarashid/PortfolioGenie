@@ -4,6 +4,8 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import GetStarted from "./GetStarted";
 import { generateAiContent } from "../../services/ai.service";
 import { logoutAccount } from "../../services/auth.service";
+import useAuthUser from "../../hooks/useAuthUser";
+import UserAvatar from "../common/UserAvatar";
 
 /* ------------------------------------------------------------------ */
 /* Types                                                              */
@@ -114,7 +116,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "My Portfolio", href: "/my-portfolio", icon: BookIcon },
   { label: "My Projects", href: "/ai?attachRepo=1", icon: FolderIcon },
   { label: "Folio AI", href: "/ai", icon: WandIcon },
-  { label: "Settings", href: "/my-portfolio#social-links", icon: SlidersIcon },
+  { label: "Settings", href: "/my-portfolio#personal-info", icon: SlidersIcon },
 ];
 
 const QUICK_ACTIONS: QuickAction[] = [
@@ -172,11 +174,13 @@ function IconButton({
 }
 
 function Topbar({
-  userInitials,
+  user,
+  userError,
   onSearch,
   onNotice,
 }: {
-  userInitials: string;
+  user: ReturnType<typeof useAuthUser>["user"];
+  userError: string;
   onSearch: (query: string) => void;
   onNotice: (message: string) => void;
 }) {
@@ -204,7 +208,7 @@ function Topbar({
             if (search.trim()) onSearch(search.trim());
           }}>
           <label className="sr-only" htmlFor="home-search">
-            Search projects and templates
+            Search GitHub repositories
           </label>
           <SearchIcon className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" />
           <input
@@ -212,7 +216,7 @@ function Topbar({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search projects, templates..."
+            placeholder="Search GitHub repositories..."
             className="w-full rounded-md border border-white/80 bg-transparent py-1.5 pl-9 pr-3 text-xs text-white placeholder:text-white/80 focus:border-[#7c5cff] focus:outline-none"
           />
         </form>
@@ -232,19 +236,35 @@ function Topbar({
           <button
             type="button"
             aria-label="Account menu"
+            title={user?.name || "Account"}
             aria-expanded={accountOpen}
             onClick={() => setAccountOpen((open) => !open)}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-[#7c5cff] text-sm font-medium transition-colors hover:bg-[#7c5cff]/20">
-            {userInitials}
+            <UserAvatar user={user} className="size-10" />
           </button>
           {accountOpen && (
-            <div className="absolute right-0 top-full z-30 mt-2 w-40 rounded-lg bg-white p-2 text-left text-sm text-slate-800 shadow-xl">
-              <button
-                type="button"
-                onClick={() => navigate("/my-portfolio")}
-                className="block w-full rounded px-3 py-2 text-left hover:bg-slate-100">
+            <div className="absolute right-0 top-full z-30 mt-2 w-56 rounded-lg bg-white p-2 text-left text-sm text-slate-800 shadow-xl">
+              <div className="border-b border-slate-100 px-3 py-2">
+                <p className="truncate font-semibold">{user?.name || "Account"}</p>
+                <p className="truncate text-xs text-slate-500">{user?.email || ""}</p>
+              </div>
+              {userError && (
+                <p className="px-3 py-2 text-xs text-red-600" role="alert">
+                  {userError}
+                </p>
+              )}
+              <Link
+                to="/my-portfolio"
+                onClick={() => setAccountOpen(false)}
+                className="block rounded px-3 py-2 hover:bg-slate-100">
                 My portfolio
-              </button>
+              </Link>
+              <Link
+                to="/my-portfolio#personal-info"
+                onClick={() => setAccountOpen(false)}
+                className="block rounded px-3 py-2 hover:bg-slate-100">
+                Account settings
+              </Link>
               <button
                 type="button"
                 onClick={() => {
@@ -354,6 +374,8 @@ function PromptBox({ value, onChange, onSubmit, isSending }: PromptBoxProps) {
 /* Page                                                               */
 /* ------------------------------------------------------------------ */
 export default function HomePage() {
+  const navigate = useNavigate();
+  const { user, error: userError } = useAuthUser();
   const [prompt, setPrompt] = useState("");
   const [answer, setAnswer] = useState("");
   const [requestError, setRequestError] = useState("");
@@ -375,13 +397,18 @@ export default function HomePage() {
     }
   };
 
+  const handleSearch = (query: string) => {
+    navigate(`/ai?attachRepo=1&search=${encodeURIComponent(query)}`);
+  };
+
   return (
     <>
       <div className="min-h-screen bg-[#2a2341] font-['Inter',sans-serif] text-white antialiased">
         <div className="flex min-h-screen flex-col">
           <Topbar
-            userInitials="HT"
-            onSearch={handleAskAi}
+            user={user}
+            userError={userError}
+            onSearch={handleSearch}
             onNotice={setNotice}
           />
           <div className="flex flex-1 border-t border-white/5">

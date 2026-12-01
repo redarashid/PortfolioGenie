@@ -27,10 +27,21 @@ export async function apiRequest<T>(
   const token = localStorage.getItem("folio:auth-token");
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new ApiError(
+        `Cannot reach the API at ${API_BASE_URL}. Start the backend and check its configuration.`,
+        0,
+      );
+    }
+    throw error;
+  }
   const body: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {

@@ -33,8 +33,10 @@ export default function GitHubCallbackPage() {
         .catch((requestError: unknown) => {
           if (!active) return;
           setError(
-            requestError instanceof Error
-              ? requestError.message
+            requestError instanceof TypeError
+              ? "The backend API could not be reached. Start the backend and check its database configuration."
+              : requestError instanceof Error
+                ? requestError.message
               : "Unable to complete GitHub sign-in.",
           );
           setIsLoading(false);
