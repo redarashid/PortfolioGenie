@@ -4,11 +4,20 @@ import { apiRequest } from "./api";
 interface PortfolioResponse {
   success: true;
   data: PortfolioDraft | null;
+  updatedAt: string | null;
 }
 
-export async function getPortfolio(): Promise<PortfolioDraft | null> {
+export interface PortfolioSnapshot {
+  draft: PortfolioDraft | null;
+  updatedAt: string | null;
+}
+
+export async function getPortfolio(): Promise<PortfolioSnapshot> {
   const response = await apiRequest<PortfolioResponse>("/portfolio");
-  return response.data;
+  return {
+    draft: response.data,
+    updatedAt: response.updatedAt,
+  };
 }
 
 export async function savePortfolio(

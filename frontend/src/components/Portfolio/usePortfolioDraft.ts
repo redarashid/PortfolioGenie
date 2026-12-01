@@ -21,6 +21,12 @@ interface StoredDraft {
   savedAt: string;
 }
 
+export interface DraftSaveResult {
+  ok: boolean;
+  synced: boolean;
+  message: string;
+}
+
 function createEmptyExperience(): WorkExperience {
   return {
     id: crypto.randomUUID(),
@@ -93,44 +99,113 @@ export function usePortfolioDraft() {
     stored ? new Date(stored.savedAt) : null,
   );
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [storageError, setStorageError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(hasAuthToken);
   const initialDraft = useRef(draft);
+  const draftRef = useRef(draft);
 
-  const persist = useCallback((value: PortfolioDraft) => {
+  const persist = useCallback((value: PortfolioDraft): boolean => {
     const savedAt = new Date();
     try {
       localStorage.setItem(
         PORTFOLIO_DRAFT_STORAGE_KEY,
         JSON.stringify({ draft: value, savedAt: savedAt.toISOString() }),
       );
-    } catch {
-      return;
+    } catch (error) {
+      setStorageError(
+        error instanceof Error
+          ? `Unable to save this draft in your browser: ${error.message}`
+          : "Unable to save this draft in your browser.",
+      );
+      return false;
     }
+    setStorageError(null);
     setLastSaved(savedAt);
+    return true;
   }, []);
+
+  const saveDraft = useCallback(
+    async (value: PortfolioDraft): Promise<DraftSaveResult> => {
+      if (!persist(value)) {
+        return {
+          ok: false,
+          synced: false,
+          message: "Unable to save the draft in this browser.",
+        };
+      }
+
+      if (!hasAuthToken()) {
+        setSyncError(null);
+        return {
+          ok: true,
+          synced: false,
+          message: "Draft saved on this device.",
+        };
+      }
+
+      try {
+        await savePortfolio(value);
+        setSyncError(null);
+        return {
+          ok: true,
+          synced: true,
+          message: "Changes saved to your account.",
+        };
+      } catch (error) {
+        const detail =
+          error instanceof Error ? error.message : "Unable to sync your portfolio.";
+        setSyncError(detail);
+        return {
+          ok: true,
+          synced: false,
+          message: "Draft saved on this device, but account sync failed.",
+        };
+      }
+    },
+    [persist],
+  );
+
+  useEffect(() => {
+    draftRef.current = draft;
+  }, [draft]);
 
   useEffect(() => {
     if (!hasAuthToken()) return;
 
     let active = true;
     getPortfolio()
-      .then((remoteDraft) => {
-        if (!active || !remoteDraft) return;
-        setDraft((current) => {
-          if (current !== initialDraft.current) return current;
-          return {
-            ...remoteDraft,
-            projects: remoteDraft.projects ?? [],
-            experiences:
-              remoteDraft.experiences.length > 0
-                ? remoteDraft.experiences
-                : [createEmptyExperience()],
-            education:
-              remoteDraft.education.length > 0
-                ? remoteDraft.education
-                : [createEmptyEducation()],
-          };
-        });
+      .then(({ draft: remoteDraft, updatedAt }) => {
+        if (!active) return;
+
+        const localSavedAt = stored ? Date.parse(stored.savedAt) : 0;
+        const remoteSavedAt = updatedAt ? Date.parse(updatedAt) : 0;
+        const localDraftIsNewer = Boolean(
+          stored &&
+            (!remoteDraft ||
+              !updatedAt ||
+              localSavedAt >= remoteSavedAt),
+        );
+        if (localDraftIsNewer || !remoteDraft) {
+          setSyncError(null);
+          return;
+        }
+        if (draftRef.current !== initialDraft.current) return;
+
+        const normalizedRemoteDraft = {
+          ...remoteDraft,
+          projects: remoteDraft.projects ?? [],
+          experiences:
+            remoteDraft.experiences.length > 0
+              ? remoteDraft.experiences
+              : [createEmptyExperience()],
+          education:
+            remoteDraft.education.length > 0
+              ? remoteDraft.education
+              : [createEmptyEducation()],
+        };
+        draftRef.current = normalizedRemoteDraft;
+        setDraft(normalizedRemoteDraft);
+        persist(normalizedRemoteDraft);
         setSyncError(null);
       })
       .catch((error: unknown) => {
@@ -147,13 +222,15 @@ export function usePortfolioDraft() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [persist, stored]);
 
   // Autosave shortly after the user stops typing (skip the untouched draft).
   useEffect(() => {
     if (draft === initialDraft.current) return;
 
-    const timer = window.setTimeout(() => persist(draft), AUTOSAVE_DELAY_MS);
+    const timer = window.setTimeout(() => {
+      persist(draft);
+    }, AUTOSAVE_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [draft, persist]);
 
@@ -256,13 +333,15 @@ const updateProject = useCallback(
   [],
 );
 const removeProject = useCallback((id: string) => {
-  setDraft((prev) => ({
-    ...prev,
-    projects: prev.projects.filter((project) => project.id !== id),
-  }));
-}, []);
+  const updatedDraft = {
+    ...draft,
+    projects: draft.projects.filter((project) => project.id !== id),
+  };
+  setDraft(updatedDraft);
+  return saveDraft(updatedDraft);
+}, [draft, saveDraft]);
 const saveProject = useCallback(
-  async (project: PortfolioProject): Promise<boolean> => {
+  async (project: PortfolioProject): Promise<DraftSaveResult> => {
     const updatedDraft = {
       ...draft,
       projects: [
@@ -271,42 +350,20 @@ const saveProject = useCallback(
       ],
     };
     setDraft(updatedDraft);
-    persist(updatedDraft);
-    if (!hasAuthToken()) return true;
-
-    try {
-      await savePortfolio(updatedDraft);
-      setSyncError(null);
-      return true;
-    } catch (error) {
-      setSyncError(
-        error instanceof Error ? error.message : "Unable to sync your portfolio.",
-      );
-      return false;
-    }
+    return saveDraft(updatedDraft);
   },
-  [draft, persist],
+  [draft, saveDraft],
 );
-  const saveNow = useCallback(async () => {
-    persist(draft);
-  if (!hasAuthToken()) return true;
-
-    try {
-      await savePortfolio(draft);
-      setSyncError(null);
-    return true;
-    } catch (error) {
-      setSyncError(
-        error instanceof Error ? error.message : "Unable to sync your portfolio.",
-      );
-    return false;
-    }
-  }, [draft, persist]);
+  const saveNow = useCallback(
+    () => saveDraft(draft),
+    [draft, saveDraft],
+  );
 
   return {
     draft,
     lastSaved,
     syncError,
+    storageError,
     isLoading,
     updatePersonal,
     updateAbout,

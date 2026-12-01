@@ -17,12 +17,14 @@ import { usePortfolioDraft } from "./usePortfolioDraft";
 import SocialLinksSection from "./SocialLinksSection";
 import SectionCard from "./SectionCard";
 import { FolderIcon } from "../Workspace/icons";
+import { addNotification } from "../../services/notification.service";
 
 export default function MyPortfolio() {
   const {
     draft,
     lastSaved,
     syncError,
+    storageError,
     updatePersonal,
     updateAbout,
     addSkill,
@@ -41,6 +43,9 @@ export default function MyPortfolio() {
   const [showErrors, setShowErrors] = useState(false);
   const [aiError, setAiError] = useState("");
   const [isGeneratingBio, setIsGeneratingBio] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+  const [saveError, setSaveError] = useState("");
   const navigate = useNavigate();
 
   // Required-field errors only appear after the first "Save Changes" click.
@@ -49,7 +54,20 @@ export default function MyPortfolio() {
 
   const handleSave = async () => {
     setShowErrors(true);
-    await saveNow();
+    setIsSaving(true);
+    try {
+      const result = await saveNow();
+      setSaveMessage(result.ok ? result.message : "");
+      setSaveError(result.ok ? "" : result.message);
+      if (result.ok) {
+        const notice = addNotification("Portfolio saved", result.message);
+        if (!notice.ok) {
+          setSaveMessage(`${result.message} Notification could not be saved.`);
+        }
+      }
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleGenerateAbout = async () => {
@@ -79,7 +97,34 @@ export default function MyPortfolio() {
   };
 
   const handlePreview = async () => {
-    if (await saveNow()) navigate("/preview");
+    setIsSaving(true);
+    try {
+      const result = await saveNow();
+      setSaveMessage(result.ok ? result.message : "");
+      setSaveError(result.ok ? "" : result.message);
+      if (result.ok) {
+        const notice = addNotification("Portfolio saved", result.message);
+        if (!notice.ok) {
+          setSaveMessage(`${result.message} Notification could not be saved.`);
+        }
+        navigate("/preview");
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleRemoveProject = async (id: string, name: string) => {
+    const result = await removeProject(id);
+    if (!result.ok) {
+      setSaveError(result.message);
+      return;
+    }
+
+    const notice = addNotification("Project removed", `${name} was removed from your portfolio.`);
+    if (!notice.ok) {
+      setSaveError(`Project removed, but its notification could not be saved: ${notice.message}`);
+    }
   };
 
   return (
@@ -100,7 +145,22 @@ export default function MyPortfolio() {
         <div className="mt-8 flex flex-col gap-8">
           {syncError && (
             <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
-              {syncError}
+              Your draft is saved on this device, but account sync failed: {syncError}
+            </p>
+          )}
+          {storageError && (
+            <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              {storageError}
+            </p>
+          )}
+          {saveMessage && (
+            <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
+              {saveMessage}
+            </p>
+          )}
+          {saveError && (
+            <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              {saveError}
             </p>
           )}
           {aiError && (
@@ -161,7 +221,7 @@ export default function MyPortfolio() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => removeProject(project.id)}
+                        onClick={() => void handleRemoveProject(project.id, project.name)}
                         className="text-sm font-medium text-red-600 hover:underline"
                       >
                         Remove
@@ -209,6 +269,8 @@ export default function MyPortfolio() {
         lastSaved={lastSaved}
         onSave={handleSave}
         onPreview={handlePreview}
+        isSaving={isSaving}
+        saveMessage={saveMessage}
       />
     </div>
   );

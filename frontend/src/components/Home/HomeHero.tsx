@@ -6,6 +6,7 @@ import { generateAiContent } from "../../services/ai.service";
 import { logoutAccount } from "../../services/auth.service";
 import useAuthUser from "../../hooks/useAuthUser";
 import UserAvatar from "../common/UserAvatar";
+import NotificationBell from "../common/NotificationBell";
 
 /* ------------------------------------------------------------------ */
 /* Types                                                              */
@@ -87,9 +88,6 @@ const SearchIcon = createIcon(
     <path d="m20 20-3.5-3.5" />
   </>,
 );
-const BellIcon = createIcon(
-  <path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 21h4" />,
-);
 const HelpIcon = createIcon(
   <>
     <circle cx="12" cy="12" r="9" />
@@ -114,9 +112,9 @@ const PenIcon = createIcon(
 const NAV_ITEMS: NavItem[] = [
   { label: "Home", href: "/home", icon: HomeIcon },
   { label: "My Portfolio", href: "/my-portfolio", icon: BookIcon },
-  { label: "My Projects", href: "/ai?attachRepo=1", icon: FolderIcon },
+  { label: "My Projects", href: "/my-projects", icon: FolderIcon },
   { label: "Folio AI", href: "/ai", icon: WandIcon },
-  { label: "Settings", href: "/my-portfolio#personal-info", icon: SlidersIcon },
+  { label: "Settings", href: "/settings", icon: SlidersIcon },
 ];
 
 const QUICK_ACTIONS: QuickAction[] = [
@@ -208,7 +206,7 @@ function Topbar({
             if (search.trim()) onSearch(search.trim());
           }}>
           <label className="sr-only" htmlFor="home-search">
-            Search GitHub repositories
+            Search your projects
           </label>
           <SearchIcon className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" />
           <input
@@ -216,16 +214,12 @@ function Topbar({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search GitHub repositories..."
+            placeholder="Search your projects..."
             className="w-full rounded-md border border-white/80 bg-transparent py-1.5 pl-9 pr-3 text-xs text-white placeholder:text-white/80 focus:border-[#7c5cff] focus:outline-none"
           />
         </form>
 
-        <IconButton
-          label="Notifications"
-          icon={BellIcon}
-          onClick={() => onNotice("You have no new notifications.")}
-        />
+        <NotificationBell />
         <IconButton
           label="Help"
           icon={HelpIcon}
@@ -260,7 +254,7 @@ function Topbar({
                 My portfolio
               </Link>
               <Link
-                to="/my-portfolio#personal-info"
+                to="/settings"
                 onClick={() => setAccountOpen(false)}
                 className="block rounded px-3 py-2 hover:bg-slate-100">
                 Account settings
@@ -398,7 +392,7 @@ export default function HomePage() {
   };
 
   const handleSearch = (query: string) => {
-    navigate(`/ai?attachRepo=1&search=${encodeURIComponent(query)}`);
+    navigate(`/my-projects?search=${encodeURIComponent(query)}`);
   };
 
   return (

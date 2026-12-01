@@ -38,7 +38,7 @@ export const emptySocialLinks: SocialLinks = {
   behance: "",
 };
 
-/** Total number of sections in the portfolio form (only the first 3 are built so far). */
+/** Total number of sections used to calculate profile completion. */
 export const TOTAL_SECTIONS = 6;
 
 export const COUNTRIES = [

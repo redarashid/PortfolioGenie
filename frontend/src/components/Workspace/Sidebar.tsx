@@ -25,9 +25,9 @@ interface NavItem {
 const mainItems: NavItem[] = [
   { label: "Home", icon: HomeIcon, to: "/home" },
   { label: "My Portfolio", icon: ContactIcon, to: "/my-portfolio" },
-  { label: "My Projects", icon: FolderIcon, to: "/ai?attachRepo=1" },
+  { label: "My Projects", icon: FolderIcon, to: "/my-projects" },
   { label: "Folio AI", icon: SparklesIcon, to: "/ai" },
-  { label: "Settings", icon: SlidersIcon, to: "/my-portfolio#personal-info" },
+  { label: "Settings", icon: SlidersIcon, to: "/settings" },
 ];
 
 const supportItem: NavItem = {

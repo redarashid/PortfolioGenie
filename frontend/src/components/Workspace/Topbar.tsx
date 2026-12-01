@@ -3,8 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import WorkspaceLogo from "./WorkspaceLogo";
 import useAuthUser from "../../hooks/useAuthUser";
 import UserAvatar from "../common/UserAvatar";
+import NotificationBell from "../common/NotificationBell";
 import {
-  BellIcon,
   CrownIcon,
   HelpCircleIcon,
   MenuIcon,
@@ -24,7 +24,6 @@ export default function Topbar({
   onLogout,
 }: TopbarProps) {
   const [search, setSearch] = useState("");
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const navigate = useNavigate();
@@ -34,7 +33,7 @@ export default function Topbar({
     event.preventDefault();
     const query = search.trim();
     if (query) {
-      navigate(`/ai?attachRepo=1&search=${encodeURIComponent(query)}`);
+      navigate(`/my-projects?search=${encodeURIComponent(query)}`);
     }
   };
 
@@ -63,7 +62,7 @@ export default function Topbar({
       <div className="ml-auto flex items-center gap-2 sm:gap-4">
         <form onSubmit={handleSearch} className="relative hidden md:block">
           <label className="sr-only" htmlFor="workspace-search">
-            Search GitHub repositories
+            Search your projects
           </label>
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/70" />
           <input
@@ -71,27 +70,12 @@ export default function Topbar({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search GitHub repositories..."
+            placeholder="Search your projects..."
             className="h-10 w-72 rounded-md border border-white/40 bg-transparent pr-3 pl-10 text-sm text-white placeholder:text-white/60 focus:outline-2 focus:outline-folio-soft"
           />
         </form>
 
-        <div className="relative">
-          <button
-            type="button"
-            aria-label="Notifications"
-            aria-expanded={notificationsOpen}
-            onClick={() => setNotificationsOpen((open) => !open)}
-            className={iconButton}
-          >
-            <BellIcon className="size-5" />
-          </button>
-          {notificationsOpen && (
-            <p className="absolute right-0 top-full z-30 mt-2 w-52 rounded-lg bg-white p-3 text-sm text-folio-ink shadow-xl">
-              You have no new notifications.
-            </p>
-          )}
-        </div>
+        <NotificationBell />
         <button
           type="button"
           aria-label="Help"
@@ -129,7 +113,7 @@ export default function Topbar({
                 My portfolio
               </Link>
               <Link
-                to="/my-portfolio#personal-info"
+                to="/settings"
                 onClick={() => setAccountOpen(false)}
                 className="block rounded px-3 py-2 hover:bg-gray-100"
               >

@@ -9,6 +9,8 @@ import PreviewPage from "./pages/PreviewPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import GitHubCallbackPage from "./pages/GitHubCallbackPage";
 import LogoutPage from "./pages/LogoutPage";
+import MyProjectsPage from "./pages/MyProjectsPage";
+import SettingsPage from "./pages/SettingsPage";
 
 function App() {
   return (
@@ -18,6 +20,8 @@ function App() {
       <Route path='/ai' element={<FolioAIPage />} />
       <Route path='/login' element={<LoginPage />} />
       <Route path='/my-portfolio' element={<MyPortfolioPage />} />
+      <Route path='/my-projects' element={<MyProjectsPage />} />
+      <Route path='/settings' element={<SettingsPage />} />
       <Route path='/preview' element={<PreviewPage />} />
       <Route path='/register' element={<RegisterPage />} />
       <Route path="/auth/github/callback" element={<GitHubCallbackPage />} />

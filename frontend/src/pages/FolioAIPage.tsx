@@ -9,6 +9,8 @@ import { generateAiContent } from "../services/ai.service";
 import { logoutAccount } from "../services/auth.service";
 import useAuthUser from "../hooks/useAuthUser";
 import UserAvatar from "../components/common/UserAvatar";
+import NotificationBell from "../components/common/NotificationBell";
+import { addNotification } from "../services/notification.service";
 import { usePortfolioDraft } from "../components/Portfolio/usePortfolioDraft";
 import {
   analyzeGitHubProfile,
@@ -18,7 +20,6 @@ import {
 } from "../services/github.service";
 import {
   ArrowRight,
-  Bell,
   Crown,
   CircleHelp,
   Feather,
@@ -55,7 +56,6 @@ export default function FolioAssistant() {
   const [githubError, setGithubError] = useState("");
   const [isLoadingRepos, setIsLoadingRepos] = useState(false);
   const [search, setSearch] = useState(() => searchParams.get("search") || "");
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -161,7 +161,18 @@ export default function FolioAssistant() {
         url: selectedRepo.url,
         language: selectedRepo.language,
       });
-      if (saved) navigate("/my-portfolio");
+      if (saved.ok) {
+        const notice = addNotification(
+          "Project added",
+          `${selectedRepo.name} was added to your portfolio. ${saved.message}`,
+        );
+        if (!notice.ok) {
+          console.error("Project saved, but its notification could not be stored.", notice.message);
+        }
+        navigate("/my-portfolio");
+      } else {
+        setProjectError(saved.message);
+      }
     } catch (requestError) {
       setProjectError(
         requestError instanceof Error
@@ -226,22 +237,7 @@ export default function FolioAssistant() {
               className="w-full bg-transparent text-xs outline-none placeholder:text-white"
             />
           </form>
-          <div className="relative">
-            <button
-              type="button"
-              aria-label="Notifications"
-              aria-expanded={notificationsOpen}
-              onClick={() => setNotificationsOpen((open) => !open)}
-              className="text-white/40 hover:text-white/70"
-            >
-              <Bell className="h-6 w-6" />
-            </button>
-            {notificationsOpen && (
-              <p className="absolute right-0 top-full z-30 mt-2 w-52 rounded-lg bg-white p-3 text-sm text-[#2b2548] shadow-xl">
-                You have no new notifications.
-              </p>
-            )}
-          </div>
+          <NotificationBell />
           <button
             type="button"
             aria-label="Help"
@@ -282,7 +278,7 @@ export default function FolioAssistant() {
                   My portfolio
                 </Link>
                 <Link
-                  to="/my-portfolio#personal-info"
+                  to="/settings"
                   onClick={() => setAccountOpen(false)}
                   className="block rounded px-3 py-2 hover:bg-gray-100"
                 >
@@ -326,6 +322,13 @@ export default function FolioAssistant() {
             <Link to="/my-portfolio" className="rounded-lg px-3 py-2 text-sm hover:bg-gray-100">
               My Portfolio
             </Link>
+            <Link
+              to="/my-projects"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-lg px-3 py-2 text-sm hover:bg-gray-100"
+            >
+              My Projects
+            </Link>
             <button
               type="button"
               onClick={() => {
@@ -334,7 +337,7 @@ export default function FolioAssistant() {
               }}
               className="rounded-lg px-3 py-2 text-left text-sm hover:bg-gray-100"
             >
-              My Projects
+              Import GitHub repository
             </button>
           </nav>
         )}

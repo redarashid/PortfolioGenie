@@ -26,6 +26,7 @@ export async function getPortfolio(req, res, next) {
     return res.json({
       success: true,
       data: portfolio ? portfolio.data : null,
+      updatedAt: portfolio?.updatedAt ?? null,
     });
   } catch (error) {
     return next(error);
