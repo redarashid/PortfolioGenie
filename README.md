@@ -27,7 +27,6 @@ Our goal is to help junior developers present their work effectively and build a
 - **Code Quality:** ESLint
 - **Version Control:** Git & GitHub
 
-
 ## 👥 Team
 
 This project is developed collaboratively by a team of developers.
@@ -68,7 +67,10 @@ Project documentation, design resources, and implementation details will be adde
    ```
 
    Set `MONGODB_URI` and a long random `JWT_SECRET` in `backend/.env`.
-   Set `AI_API_KEY` to enable AI generation. For GitHub sign-in, set
+   Set `AI_API_KEY` or `GEMINI_API_KEY` to enable AI generation. If both are
+   configured, Gemini is tried first and OpenAI is used if Gemini reaches its
+   quota or rate limit. To keep AI available when either provider reaches its
+   limit, configure valid keys for both providers. For GitHub sign-in, set
    `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `GITHUB_CALLBACK_URL` using
    the values from a GitHub OAuth App. Start the API:
 
