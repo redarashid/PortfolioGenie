@@ -64,6 +64,7 @@ export interface PortfolioProject {
   description: string;
   url: string;
   language: string | null;
+  skills: string[];
 }
 
 export type PortfolioThemeId = "midnight" | "ocean" | "graphite";

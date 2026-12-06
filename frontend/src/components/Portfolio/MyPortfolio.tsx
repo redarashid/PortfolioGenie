@@ -27,6 +27,58 @@ import SocialLinksSection from "./SocialLinksSection";
 import SectionCard from "./SectionCard";
 import { FolderIcon } from "../Workspace/icons";
 import { addNotification } from "../../services/notification.service";
+import ProjectSkills from "./ProjectSkills";
+
+function parseProjectSkills(value: string): string[] {
+  const seen = new Set<string>();
+  return value
+    .split(",")
+    .map((skill) => skill.trim())
+    .filter((skill) => {
+      const normalized = skill.toLowerCase();
+      if (!skill || seen.has(normalized)) return false;
+      seen.add(normalized);
+      return true;
+    });
+}
+
+function ProjectSkillsInput({
+  skills,
+  onChange,
+}: {
+  skills: string[];
+  onChange: (skills: string[]) => void;
+}) {
+  const [value, setValue] = useState(() => skills.join(", "));
+
+  const saveSkills = () => {
+    const parsedSkills = parseProjectSkills(value);
+    setValue(parsedSkills.join(", "));
+    if (
+      parsedSkills.length !== skills.length ||
+      parsedSkills.some((skill, index) => skill !== skills[index])
+    ) {
+      onChange(parsedSkills);
+    }
+  };
+
+  return (
+    <label className="mt-5 block text-sm font-semibold text-folio-ink">
+      Skills used
+      <input
+        type="text"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        onBlur={saveSkills}
+        placeholder="e.g. React, TypeScript, Tailwind CSS"
+        className="mt-2 w-full rounded-xl border border-slate-200 bg-white/90 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-folio-purple focus:ring-4 focus:ring-violet-100"
+      />
+      <span className="mt-1.5 block text-xs font-normal text-slate-500">
+        Separate skills with commas.
+      </span>
+    </label>
+  );
+}
 
 export default function MyPortfolio() {
   const {
@@ -312,6 +364,14 @@ export default function MyPortfolio() {
                         className="mt-2 w-full resize-y rounded-xl border border-slate-200 bg-white/90 px-4 py-3 text-sm leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-folio-purple focus:ring-4 focus:ring-violet-100"
                       />
                     </label>
+                    <ProjectSkillsInput
+                      key={JSON.stringify([project.id, project.skills])}
+                      skills={project.skills}
+                      onChange={(skills) =>
+                        updateProject(project.id, { skills })
+                      }
+                    />
+                    <ProjectSkills skills={project.skills} />
                     <a
                       href={project.url}
                       target="_blank"

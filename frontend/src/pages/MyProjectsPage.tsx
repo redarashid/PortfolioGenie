@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 import WorkspaceLayout from "../components/Workspace/WorkspaceLayout";
 import { usePortfolioDraft } from "../components/Portfolio/usePortfolioDraft";
-import { formatProjectDescription } from "../components/Portfolio/projectDescription";
+import ProjectCover from "../components/Portfolio/ProjectCover";
+import ProjectSkills from "../components/Portfolio/ProjectSkills";
 import { addNotification } from "../services/notification.service";
 
 export default function MyProjectsPage() {
@@ -24,7 +25,7 @@ export default function MyProjectsPage() {
     const query = search.trim().toLowerCase();
     if (!query) return draft.projects;
     return draft.projects.filter((project) =>
-      [project.name, project.description, project.language]
+      [project.name, project.description, project.language, ...project.skills]
         .join(" ")
         .toLowerCase()
         .includes(query),
@@ -145,14 +146,12 @@ export default function MyProjectsPage() {
                     </div>
                   </div>
                 </div>
-                <div className="relative mt-6 min-h-32 rounded-2xl border border-white/80 bg-white/75 p-4 shadow-sm shadow-slate-900/[0.02]">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                    Project overview
-                  </p>
-                  <p className="mt-2 line-clamp-4 text-sm leading-6 text-slate-600">
-                    {formatProjectDescription(project.description, project.name) ||
-                      "Add a short project overview to highlight what you built."}
-                  </p>
+                <div className="relative mt-5">
+                  <ProjectCover
+                    projectName={project.name}
+                    repositoryUrl={project.url}
+                  />
+                  <ProjectSkills skills={project.skills} />
                 </div>
                 <div className="relative mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-violet-100/80 pt-4">
                   <Link

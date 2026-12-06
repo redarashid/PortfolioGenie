@@ -17,7 +17,8 @@ import {
   PORTFOLIO_THEMES,
   SKILL_CATEGORIES,
 } from "../components/Portfolio/portfolioData";
-import { formatProjectDescription } from "../components/Portfolio/projectDescription";
+import ProjectCover from "../components/Portfolio/ProjectCover";
+import ProjectSkills from "../components/Portfolio/ProjectSkills";
 import { readPortfolioDraft } from "../components/Portfolio/usePortfolioDraft";
 import { readAuthUser } from "../services/auth.service";
 import type { SocialLinks } from "../components/Portfolio/types";
@@ -344,13 +345,19 @@ export default function PreviewPage() {
                           {project.language}
                         </span>
                       )}
-                      <p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600">
-                        {formatProjectDescription(
-                          project.description,
-                          project.name,
-                        ) ||
-                          "Project details coming soon."}
-                      </p>
+                      <div className="mt-5">
+                        <ProjectCover
+                          projectName={project.name}
+                          repositoryUrl={project.url}
+                          accentColor={selectedTheme.accent}
+                          accentBackground={selectedTheme.accentSoft}
+                        />
+                        <ProjectSkills
+                          skills={project.skills}
+                          accentColor={selectedTheme.accent}
+                          accentBackground={selectedTheme.accentSoft}
+                        />
+                      </div>
                       {url && (
                         <a
                           href={url}

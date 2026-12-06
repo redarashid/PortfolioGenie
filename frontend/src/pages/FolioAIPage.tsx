@@ -177,6 +177,7 @@ export default function FolioAssistant() {
         description: answer,
         url: selectedRepo.url,
         language: selectedRepo.language,
+        skills: selectedRepo.language ? [selectedRepo.language] : [],
       });
       if (saved.ok) {
         const notice = addNotification(

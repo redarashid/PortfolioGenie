@@ -46,6 +46,22 @@ function createEmptyExperience(): WorkExperience {
   };
 }
 
+function normalizeProjects(projects: PortfolioProject[] | undefined): PortfolioProject[] {
+  if (!Array.isArray(projects)) return [];
+
+  return projects.map((project) => ({
+    ...project,
+    skills: Array.isArray(project.skills)
+      ? project.skills.filter(
+          (skill): skill is string =>
+            typeof skill === "string" && Boolean(skill.trim()),
+        )
+      : project.language
+        ? [project.language]
+        : [],
+  }));
+}
+
 function readStoredDraft(): StoredDraft | null {
   try {
     const raw = localStorage.getItem(PORTFOLIO_DRAFT_STORAGE_KEY);
@@ -74,7 +90,7 @@ function readStoredDraft(): StoredDraft | null {
           ...edu,
         })),
         socialLinks: { ...emptySocialLinks, ...parsed.draft.socialLinks },
-        projects: parsed.draft.projects ?? [],
+        projects: normalizeProjects(parsed.draft.projects),
       },
     };
   } catch {
@@ -215,7 +231,7 @@ export function usePortfolioDraft() {
             ...remoteDraft.personal,
             profileImage: remoteDraft.personal.profileImage ?? "",
           },
-          projects: remoteDraft.projects ?? [],
+          projects: normalizeProjects(remoteDraft.projects),
           experiences:
             remoteDraft.experiences.length > 0
               ? remoteDraft.experiences
