@@ -3,42 +3,19 @@ import { Code2 } from "lucide-react";
 
 interface ProjectCoverProps {
   projectName: string;
-  repositoryUrl: string;
+  image: string;
   accentColor?: string;
   accentBackground?: string;
 }
 
-function getGitHubPreviewUrl(repositoryUrl: string): string | null {
-  try {
-    const url = new URL(repositoryUrl);
-    if (
-      !["http:", "https:"].includes(url.protocol) ||
-      !["github.com", "www.github.com"].includes(url.hostname.toLowerCase())
-    ) {
-      return null;
-    }
-
-    const [owner, repository] = url.pathname
-      .split("/")
-      .filter(Boolean)
-      .slice(0, 2);
-    if (!owner || !repository) return null;
-
-    return `https://opengraph.githubassets.com/1/${encodeURIComponent(owner)}/${encodeURIComponent(repository.replace(/\.git$/i, ""))}`;
-  } catch {
-    return null;
-  }
-}
-
 export default function ProjectCover({
   projectName,
-  repositoryUrl,
+  image,
   accentColor = "#6c5ce7",
   accentBackground = "#f0edff",
 }: ProjectCoverProps) {
-  const imageUrl = getGitHubPreviewUrl(repositoryUrl);
-  const [failedImageUrl, setFailedImageUrl] = useState("");
-  const showImage = imageUrl && failedImageUrl !== imageUrl;
+  const [failedImage, setFailedImage] = useState("");
+  const showImage = image && failedImage !== image;
 
   return (
     <div
@@ -53,12 +30,12 @@ export default function ProjectCover({
     >
       {showImage ? (
         <img
-          src={imageUrl}
+          src={image}
           alt=""
           aria-hidden="true"
           loading="lazy"
           className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-[1.03]"
-          onError={() => setFailedImageUrl(imageUrl)}
+          onError={() => setFailedImage(image)}
         />
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">

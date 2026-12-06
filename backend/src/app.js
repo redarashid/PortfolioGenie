@@ -22,6 +22,7 @@ app.use(
   })
 );
 
+app.use("/api/portfolio", express.json({ limit: "8mb" }));
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/api/health", (req, res) => {

@@ -6,6 +6,7 @@ import {
 } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
+  generateProjectCover,
   streamAiContent,
   type ChatMessage,
 } from "../services/ai.service";
@@ -171,13 +172,22 @@ export default function FolioAssistant() {
     setProjectError("");
     setIsAddingProject(true);
     try {
+      const skills = selectedRepo.language ? [selectedRepo.language] : [];
+      const image = await generateProjectCover({
+        projectName: selectedRepo.name,
+        summary: answer,
+        description: selectedRepo.description || "",
+        language: selectedRepo.language || "",
+        skills,
+      });
       const saved = await saveProject({
         id: String(selectedRepo.id),
         name: selectedRepo.name,
         description: answer,
         url: selectedRepo.url,
         language: selectedRepo.language,
-        skills: selectedRepo.language ? [selectedRepo.language] : [],
+        skills,
+        image,
       });
       if (saved.ok) {
         const notice = addNotification(
@@ -636,7 +646,7 @@ export default function FolioAssistant() {
               {isLoadingPortfolio
                 ? "Loading portfolio..."
                 : isAddingProject
-                  ? "Saving project..."
+                  ? "Generating AI cover and saving..."
                   : "Add project to portfolio"}
             </button>
           </div>

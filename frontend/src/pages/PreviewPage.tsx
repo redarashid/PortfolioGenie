@@ -348,7 +348,7 @@ export default function PreviewPage() {
                       <div className="mt-5">
                         <ProjectCover
                           projectName={project.name}
-                          repositoryUrl={project.url}
+                          image={project.image}
                           accentColor={selectedTheme.accent}
                           accentBackground={selectedTheme.accentSoft}
                         />

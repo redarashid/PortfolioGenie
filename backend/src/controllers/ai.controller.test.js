@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { test } from "node:test";
 import axios from "axios";
-import { generateContent, streamContent } from "./ai.controller.js";
+import {
+  generateContent,
+  generateProjectCover,
+  streamContent,
+} from "./ai.controller.js";
 
 test("streams Groq chat using the configured key and previous messages", async (t) => {
   const envKeys = [
@@ -481,4 +485,117 @@ test("reports the quota issue when no fallback provider is configured", async (t
   assert.equal(response.statusCode, 503);
   assert.match(response.body.error.message, /quota is exhausted/i);
   assert.match(response.body.error.message, /configure another provider key/i);
+});
+
+test("generates a project cover with the configured Gemini image model", async (t) => {
+  const envKeys = [
+    "GEMINI_API_KEY",
+    "GEMINI_IMAGE_API_URL",
+    "GEMINI_IMAGE_MODEL",
+  ];
+  const originalEnv = Object.fromEntries(
+    envKeys.map((key) => [key, process.env[key]]),
+  );
+  t.after(() => {
+    for (const [key, value] of Object.entries(originalEnv)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
+  process.env.GEMINI_API_KEY = "gemini-image-test-key";
+  process.env.GEMINI_IMAGE_API_URL = "https://gemini.test/interactions";
+  process.env.GEMINI_IMAGE_MODEL = "gemini-nano-banana-test";
+
+  let upstreamRequest;
+  let requestCount = 0;
+  t.mock.method(axios, "post", async (url, body, options) => {
+    requestCount += 1;
+    upstreamRequest = { url, body, options };
+    return {
+      data: {
+        output_image: {
+          data: "aGVsbG8=",
+          mime_type: "image/png",
+        },
+      },
+    };
+  });
+
+  const response = {
+    statusCode: 200,
+    body: null,
+    status(statusCode) {
+      this.statusCode = statusCode;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    },
+  };
+  await generateProjectCover(
+    {
+      body: {
+        projectName: "Portfolio Genie",
+        summary: "A portfolio builder for developers.",
+        description: "Build and showcase a developer portfolio.",
+        language: "TypeScript",
+        skills: ["React", "TypeScript"],
+      },
+    },
+    response,
+    (error) => {
+      throw error;
+    },
+  );
+
+  assert.equal(response.statusCode, 200);
+  assert.equal(upstreamRequest.url, "https://gemini.test/interactions");
+  assert.equal(
+    upstreamRequest.options.headers["x-goog-api-key"],
+    "gemini-image-test-key",
+  );
+  assert.equal(
+    upstreamRequest.options.headers["Api-Revision"],
+    "2026-05-20",
+  );
+  assert.equal(upstreamRequest.body.model, "gemini-nano-banana-test");
+  assert.match(
+    upstreamRequest.body.input[0].text,
+    /A portfolio builder for developers/,
+  );
+  assert.deepEqual(response.body, {
+    success: true,
+    data: { image: "data:image/png;base64,aGVsbG8=" },
+  });
+
+  delete process.env.GEMINI_API_KEY;
+  const unconfiguredResponse = {
+    statusCode: 200,
+    body: null,
+    status(statusCode) {
+      this.statusCode = statusCode;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    },
+  };
+  await generateProjectCover(
+    {
+      body: {
+        projectName: "Portfolio Genie",
+        summary: "A portfolio builder for developers.",
+      },
+    },
+    unconfiguredResponse,
+    (error) => {
+      throw error;
+    },
+  );
+  assert.equal(unconfiguredResponse.statusCode, 503);
+  assert.match(unconfiguredResponse.body.error.message, /GEMINI_API_KEY/);
+  assert.equal(requestCount, 1);
 });

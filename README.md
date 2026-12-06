@@ -71,7 +71,10 @@ Project documentation, design resources, and implementation details will be adde
    (`GROQ_MODEL=openai/gpt-oss-120b`). Existing `XAI_API_KEY` is also accepted
    as an alias for the Groq key. Groq is tried first, then Gemini, then the
    provider configured by `AI_API_*`. Keep provider keys in `backend/.env`,
-   never in the frontend.
+   never in the frontend. AI-generated project covers use Gemini image
+   generation; configure `GEMINI_API_KEY` in `backend/.env` and restart the
+   backend. Covers are generated when a project is added and saved with the
+   portfolio.
    For GitHub sign-in, set
    `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `GITHUB_CALLBACK_URL` using
    the values from a GitHub OAuth App. Start the API:

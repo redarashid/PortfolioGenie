@@ -4,7 +4,9 @@ import {
   ArrowUpRight,
   Code2,
   FolderGit2,
+  LoaderCircle,
   Search,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import WorkspaceLayout from "../components/Workspace/WorkspaceLayout";
@@ -12,14 +14,24 @@ import { usePortfolioDraft } from "../components/Portfolio/usePortfolioDraft";
 import ProjectCover from "../components/Portfolio/ProjectCover";
 import ProjectSkills from "../components/Portfolio/ProjectSkills";
 import { addNotification } from "../services/notification.service";
+import { generateProjectCover } from "../services/ai.service";
 
 export default function MyProjectsPage() {
-  const { draft, isLoading, syncError, storageError, removeProject } =
-    usePortfolioDraft();
+  const {
+    draft,
+    isLoading,
+    syncError,
+    storageError,
+    removeProject,
+    updateProject,
+    saveDraft,
+  } = usePortfolioDraft();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get("search") || "";
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState("");
+  const [coverError, setCoverError] = useState("");
+  const [generatingCoverId, setGeneratingCoverId] = useState<string | null>(null);
 
   const filteredProjects = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -43,6 +55,55 @@ export default function MyProjectsPage() {
     if (result.ok) {
       const notice = addNotification("Project removed", `${name} was removed from your portfolio.`);
       if (!notice.ok) setActionMessage(`${result.message} ${notice.message || ""}`);
+    }
+  };
+
+  const handleGenerateCover = async (projectId: string) => {
+    const project = draft.projects.find((item) => item.id === projectId);
+    if (!project || generatingCoverId) return;
+
+    setCoverError("");
+    setActionMessage("");
+    setGeneratingCoverId(projectId);
+    try {
+      const image = await generateProjectCover({
+        projectName: project.name,
+        summary: project.description,
+        description: project.description,
+        language: project.language || "",
+        skills: project.skills,
+      });
+      const updatedDraft = {
+        ...draft,
+        projects: draft.projects.map((item) =>
+          item.id === projectId ? { ...item, image } : item,
+        ),
+      };
+      updateProject(projectId, { image });
+      const saved = await saveDraft(updatedDraft);
+      if (!saved.ok) {
+        setCoverError(saved.message);
+        return;
+      }
+
+      setActionMessage(`${project.name} cover generated. ${saved.message}`);
+      const notice = addNotification(
+        "AI project cover created",
+        `${project.name} now has an AI-generated cover.`,
+      );
+      if (!notice.ok) {
+        setActionMessage(
+          `${project.name} cover generated. ${notice.message || saved.message}`,
+        );
+      }
+    } catch (requestError) {
+      setCoverError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to generate this project cover.",
+      );
+    } finally {
+      setGeneratingCoverId(null);
     }
   };
 
@@ -106,6 +167,11 @@ export default function MyProjectsPage() {
               {actionMessage}
             </p>
           )}
+          {coverError && (
+            <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              {coverError}
+            </p>
+          )}
         </div>
 
         {isLoading ? (
@@ -149,9 +215,29 @@ export default function MyProjectsPage() {
                 <div className="relative mt-5">
                   <ProjectCover
                     projectName={project.name}
-                    repositoryUrl={project.url}
+                    image={project.image}
                   />
                   <ProjectSkills skills={project.skills} />
+                  {!project.image && (
+                    <button
+                      type="button"
+                      onClick={() => void handleGenerateCover(project.id)}
+                      disabled={Boolean(generatingCoverId)}
+                      className="mt-4 inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-folio-purple transition hover:bg-violet-50 disabled:cursor-wait disabled:opacity-60"
+                    >
+                      {generatingCoverId === project.id ? (
+                        <LoaderCircle
+                          className="size-4 animate-spin"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Sparkles className="size-4" aria-hidden="true" />
+                      )}
+                      {generatingCoverId === project.id
+                        ? "Generating AI cover..."
+                        : "Generate AI cover"}
+                    </button>
+                  )}
                 </div>
                 <div className="relative mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-violet-100/80 pt-4">
                   <Link

@@ -51,6 +51,7 @@ function normalizeProjects(projects: PortfolioProject[] | undefined): PortfolioP
 
   return projects.map((project) => ({
     ...project,
+    image: typeof project.image === "string" ? project.image : "",
     skills: Array.isArray(project.skills)
       ? project.skills.filter(
           (skill): skill is string =>
