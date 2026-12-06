@@ -67,10 +67,12 @@ Project documentation, design resources, and implementation details will be adde
    ```
 
    Set `MONGODB_URI` and a long random `JWT_SECRET` in `backend/.env`.
-   Set `AI_API_KEY` or `GEMINI_API_KEY` to enable AI generation. If both are
-   configured, Gemini is tried first and OpenAI is used if Gemini reaches its
-   quota or rate limit. To keep AI available when either provider reaches its
-   limit, configure valid keys for both providers. For GitHub sign-in, set
+   Set `GROQ_API_KEY` in `backend/.env` to enable Groq
+   (`GROQ_MODEL=openai/gpt-oss-120b`). Existing `XAI_API_KEY` is also accepted
+   as an alias for the Groq key. Groq is tried first, then Gemini, then the
+   provider configured by `AI_API_*`. Keep provider keys in `backend/.env`,
+   never in the frontend.
+   For GitHub sign-in, set
    `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `GITHUB_CALLBACK_URL` using
    the values from a GitHub OAuth App. Start the API:
 
@@ -113,8 +115,10 @@ frontend environment to point it at another API URL. Available API groups:
 - `GET /api/github/repos?username=<github-username>`
 - `GET /api/github/analysis?username=<github-username>`
 - `POST /api/ai/generate` (Bearer token and configured AI provider required)
+- `POST /api/ai/chat/stream` (Bearer token and Groq key required; streams chat replies)
 
-The AI endpoint accepts `{ "task": "bio" | "project" | "assistant", "content": "..." }`.
+The AI endpoint accepts `{ "task": "bio" | "project" | "assistant", "content": "...", "history": [] }`.
+`history` is an optional list of up to 20 prior user/assistant messages used for chat context.
 
 ## 🤝 Contributing
 

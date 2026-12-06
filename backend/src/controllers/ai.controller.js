@@ -1,4 +1,5 @@
 import axios from "axios";
+import { Groq } from "groq-sdk";
 
 const taskInstructions = {
   bio: "Write a concise, professional developer About Me bio using only the supplied facts. Do not invent achievements.",
@@ -34,6 +35,76 @@ function getAiProviders() {
   }
 
   return providers;
+}
+
+function getGroqApiKey() {
+  return process.env.GROQ_API_KEY?.trim() || process.env.XAI_API_KEY?.trim();
+}
+
+function getMessages(task, content, history) {
+  return [
+    { role: "system", content: taskInstructions[task] },
+    ...history.map(({ role, content: messageContent }) => ({
+      role,
+      content: messageContent.trim(),
+    })),
+    { role: "user", content: content.trim() },
+  ];
+}
+
+function validateRequest(task, content, history) {
+  if (!Object.prototype.hasOwnProperty.call(taskInstructions, task)) {
+    return "Task must be 'bio', 'project', or 'assistant'";
+  }
+  if (typeof content !== "string" || !content.trim() || content.length > 5000) {
+    return "Content must be between 1 and 5000 characters";
+  }
+  if (
+    !Array.isArray(history) ||
+    history.length > 20 ||
+    history.some(
+      (message) =>
+        !message ||
+        !["user", "assistant"].includes(message.role) ||
+        typeof message.content !== "string" ||
+        !message.content.trim() ||
+        message.content.length > 5000
+    )
+  ) {
+    return "History must contain up to 20 valid user or assistant messages";
+  }
+  return null;
+}
+
+function respondToGroqError(error, res) {
+  const status = error.status;
+  console.error("Groq AI request failed", {
+    status: status || null,
+    code: error.code || null,
+  });
+
+  if (status === 401 || status === 403) {
+    return res.status(502).json({
+      success: false,
+      error: { message: "Groq rejected the API key. Check the key and account access." },
+    });
+  }
+  if (status === 429) {
+    return res.status(503).json({
+      success: false,
+      error: { message: "Groq rate limit or quota was reached. Please try again later." },
+    });
+  }
+  if (status === 400 || status === 404) {
+    return res.status(502).json({
+      success: false,
+      error: { message: "Groq rejected the request. Check the model settings." },
+    });
+  }
+  return res.status(502).json({
+    success: false,
+    error: { message: "Groq is unavailable. Check the API key and try again." },
+  });
 }
 
 function respondToProviderError(error, provider, res) {
@@ -120,31 +191,47 @@ function respondToProviderError(error, provider, res) {
 
 export async function generateContent(req, res, next) {
   const body = req.body || {};
-  const { task, content } = body;
-  if (!Object.prototype.hasOwnProperty.call(taskInstructions, task)) {
+  const { task, content, history = [] } = body;
+  const validationError = validateRequest(task, content, history);
+  if (validationError) {
     return res.status(400).json({
       success: false,
-      error: {
-        message: "Task must be 'bio', 'project', or 'assistant'",
-      },
-    });
-  }
-  if (typeof content !== "string" || !content.trim() || content.length > 5000) {
-    return res.status(400).json({
-      success: false,
-      error: { message: "Content must be between 1 and 5000 characters" },
+      error: { message: validationError },
     });
   }
 
   const providers = getAiProviders();
-  if (providers.length === 0) {
+  const groqApiKey = getGroqApiKey();
+  if (!groqApiKey && providers.length === 0) {
     return res.status(503).json({
       success: false,
       error: {
         message:
-          "AI generation is not configured. Set GEMINI_API_KEY or AI_API_KEY in backend/.env.",
+          "AI generation is not configured. Set GROQ_API_KEY (or XAI_API_KEY), GEMINI_API_KEY, or AI_API_KEY in backend/.env.",
       },
     });
+  }
+
+  if (groqApiKey) {
+    try {
+      const completion = await new Groq({ apiKey: groqApiKey }).chat.completions.create({
+        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+        messages: getMessages(task, content, history),
+        temperature: 1,
+        max_completion_tokens: 2048,
+        top_p: 1,
+        reasoning_effort: "medium",
+        stream: false,
+      });
+      const generatedContent = completion.choices[0]?.message?.content?.trim();
+      if (generatedContent) {
+        return res.json({ success: true, data: { content: generatedContent } });
+      }
+      throw new Error("Groq returned an empty response");
+    } catch (error) {
+      if (providers.length === 0) return respondToGroqError(error, res);
+      console.warn("Groq failed; trying the next configured AI provider.");
+    }
   }
 
   for (let index = 0; index < providers.length; index += 1) {
@@ -154,10 +241,7 @@ export async function generateContent(req, res, next) {
         provider.apiUrl,
         {
           model: provider.model,
-          messages: [
-            { role: "system", content: taskInstructions[task] },
-            { role: "user", content: content.trim() },
-          ],
+          messages: getMessages(task, content, history),
           temperature: 0.6,
           max_tokens: 500,
         },
@@ -184,12 +268,9 @@ export async function generateContent(req, res, next) {
       if (!axios.isAxiosError(error)) return next(error);
 
       const status = error.response?.status;
-      if (
-        (status === 429 || (status >= 500 && status < 600)) &&
-        index < providers.length - 1
-      ) {
+      if (index < providers.length - 1) {
         console.warn(
-          `${provider.name} returned HTTP ${status}; trying the next configured AI provider.`
+          `${provider.name} failed with HTTP ${status || "no response"}; trying the next configured AI provider.`
         );
         continue;
       }
@@ -202,4 +283,79 @@ export async function generateContent(req, res, next) {
     success: false,
     error: { message: "No configured AI provider could handle the request." },
   });
+}
+
+export async function streamContent(req, res) {
+  const body = req.body || {};
+  const { task, content, history = [] } = body;
+  const validationError = validateRequest(task, content, history);
+  if (validationError) {
+    return res.status(400).json({
+      success: false,
+      error: { message: validationError },
+    });
+  }
+
+  const apiKey = getGroqApiKey();
+  if (!apiKey) {
+    return res.status(503).json({
+      success: false,
+      error: {
+        message:
+          "Chat streaming is not configured. Set GROQ_API_KEY (or XAI_API_KEY) in backend/.env.",
+      },
+    });
+  }
+
+  const abortController = new AbortController();
+  res.on("close", () => {
+    if (!res.writableEnded) abortController.abort();
+  });
+
+  try {
+    const stream = await new Groq({ apiKey }).chat.completions.create(
+      {
+        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+        messages: getMessages(task, content, history),
+        temperature: 1,
+        max_completion_tokens: 2048,
+        top_p: 1,
+        reasoning_effort: "medium",
+        stream: true,
+      },
+      { signal: abortController.signal }
+    );
+
+    res.status(200).set({
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
+    });
+
+    let hasGeneratedText = false;
+    for await (const chunk of stream) {
+      const text = chunk.choices[0]?.delta?.content;
+      if (typeof text === "string" && text) {
+        hasGeneratedText = true;
+        res.write(`data: ${JSON.stringify({ text })}\n\n`);
+      }
+    }
+    if (res.destroyed) return;
+    if (!hasGeneratedText) {
+      res.write(
+        `data: ${JSON.stringify({ error: "Groq returned an empty response." })}\n\n`
+      );
+      return res.end();
+    }
+    res.write("data: [DONE]\n\n");
+    res.end();
+  } catch (error) {
+    if (res.destroyed || abortController.signal.aborted) return;
+    if (res.headersSent) {
+      res.write(`data: ${JSON.stringify({ error: "Groq stream was interrupted." })}\n\n`);
+      return res.end();
+    }
+    return respondToGroqError(error, res);
+  }
 }

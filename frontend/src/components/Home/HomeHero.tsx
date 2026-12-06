@@ -2,7 +2,10 @@ import { useState } from "react";
 import type { FormEvent, ReactNode, SVGProps } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import GetStarted from "./GetStarted";
-import { generateAiContent } from "../../services/ai.service";
+import {
+  streamAiContent,
+  type ChatMessage,
+} from "../../services/ai.service";
 import { logoutAccount } from "../../services/auth.service";
 import useAuthUser from "../../hooks/useAuthUser";
 import UserAvatar from "../common/UserAvatar";
@@ -371,22 +374,38 @@ export default function HomePage() {
   const navigate = useNavigate();
   const { user, error: userError } = useAuthUser();
   const [prompt, setPrompt] = useState("");
-  const [answer, setAnswer] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [activePrompt, setActivePrompt] = useState("");
+  const [streamingAnswer, setStreamingAnswer] = useState("");
   const [requestError, setRequestError] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [notice, setNotice] = useState("");
 
   const handleAskAi = async (value: string) => {
     setRequestError("");
-    setAnswer("");
     setIsSending(true);
+    setPrompt("");
+    setActivePrompt(value);
+    setStreamingAnswer("");
     try {
-      setAnswer(await generateAiContent("assistant", value));
+      const answer = await streamAiContent(
+        "assistant",
+        value,
+        messages,
+        (chunk) => setStreamingAnswer((current) => current + chunk),
+      );
+      setMessages([
+        ...messages.slice(-18),
+        { role: "user", content: value },
+        { role: "assistant", content: answer },
+      ]);
     } catch (error) {
       setRequestError(
         error instanceof Error ? error.message : "Unable to contact Folio AI.",
       );
+      setPrompt((current) => current || value);
     } finally {
+      setActivePrompt("");
       setIsSending(false);
     }
   };
@@ -440,10 +459,55 @@ export default function HomePage() {
                     {requestError}
                   </p>
                 )}
-                {answer && (
-                  <p className="mt-4 rounded-xl bg-white/10 p-4 text-left text-sm leading-6" aria-live="polite">
-                    {answer}
-                  </p>
+                {messages.length > 0 && (
+                  <ol
+                    className="mt-5 space-y-3 text-left"
+                    aria-label="Conversation with Folio AI">
+                    {messages.map((message, index) => (
+                      <li
+                        key={`${index}-${message.role}`}
+                        className={`rounded-xl p-4 text-sm leading-6 ${
+                          message.role === "user"
+                            ? "ml-8 bg-[#7c5cff]/25"
+                            : "mr-8 bg-white/10"
+                        }`}>
+                        <span className="mb-1 block text-xs font-semibold text-[#c2b7ff]">
+                          {message.role === "user" ? "You" : "Folio AI"}
+                        </span>
+                        <p className="whitespace-pre-wrap">{message.content}</p>
+                      </li>
+                    ))}
+                    {isSending && (
+                      <>
+                        <li className="ml-8 rounded-xl bg-[#7c5cff]/25 p-4 text-sm leading-6">
+                          <span className="mb-1 block text-xs font-semibold text-[#c2b7ff]">
+                            You
+                          </span>
+                          <p className="whitespace-pre-wrap">{activePrompt}</p>
+                        </li>
+                        <li className="mr-8 rounded-xl bg-white/10 p-4 text-sm leading-6">
+                          <span className="mb-1 block text-xs font-semibold text-[#c2b7ff]">
+                            Folio AI
+                          </span>
+                          <p className="whitespace-pre-wrap">
+                            {streamingAnswer || "Thinking..."}
+                          </p>
+                        </li>
+                      </>
+                    )}
+                  </ol>
+                )}
+                {isSending && messages.length === 0 && (
+                  <div
+                    className="mt-5 space-y-3 text-left"
+                    aria-live="polite">
+                    <p className="ml-8 rounded-xl bg-[#7c5cff]/25 p-4 text-sm leading-6">
+                      {activePrompt}
+                    </p>
+                    <p className="mr-8 rounded-xl bg-white/10 p-4 text-sm leading-6">
+                      {streamingAnswer || "Folio AI is thinking..."}
+                    </p>
+                  </div>
                 )}
                 {notice && (
                   <p className="mt-4 text-sm text-[#c2b7ff]" role="status">

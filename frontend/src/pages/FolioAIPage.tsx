@@ -5,7 +5,10 @@ import {
   type KeyboardEvent,
 } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { generateAiContent } from "../services/ai.service";
+import {
+  streamAiContent,
+  type ChatMessage,
+} from "../services/ai.service";
 import { logoutAccount } from "../services/auth.service";
 import useAuthUser from "../hooks/useAuthUser";
 import UserAvatar from "../components/common/UserAvatar";
@@ -40,6 +43,9 @@ export default function FolioAssistant() {
   const { saveProject, syncError, isLoading: isLoadingPortfolio } = usePortfolioDraft();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const [prompt, setPrompt] = useState(() => searchParams.get("prompt") || "");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [activePrompt, setActivePrompt] = useState("");
+  const [streamingAnswer, setStreamingAnswer] = useState("");
   const [answer, setAnswer] = useState("");
   const [selectedRepo, setSelectedRepo] = useState<GitHubRepository | null>(null);
   const [error, setError] = useState("");
@@ -67,19 +73,27 @@ export default function FolioAssistant() {
     setError("");
     setAnswer("");
     setIsGenerating(true);
+    setActivePrompt(text);
+    setStreamingAnswer("");
     try {
-      setAnswer(
-        await generateAiContent(
-          selectedRepo ? "project" : "assistant",
-          selectedRepo
-            ? JSON.stringify({
-                repository: selectedRepo,
-                githubUsername,
-                request: text,
-              })
-            : text,
-        ),
+      const generatedAnswer = await streamAiContent(
+        selectedRepo ? "project" : "assistant",
+        selectedRepo
+          ? JSON.stringify({
+              repository: selectedRepo,
+              githubUsername,
+              request: text,
+            })
+          : text,
+        messages,
+        (chunk) => setStreamingAnswer((current) => current + chunk),
       );
+      setAnswer(generatedAnswer);
+      setMessages([
+        ...messages.slice(-18),
+        { role: "user", content: text },
+        { role: "assistant", content: generatedAnswer },
+      ]);
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -87,6 +101,7 @@ export default function FolioAssistant() {
           : "Unable to generate a response.",
       );
     } finally {
+      setActivePrompt("");
       setIsGenerating(false);
     }
   };
@@ -538,13 +553,66 @@ export default function FolioAssistant() {
           </div>
         )}
 
-        {(answer || error || isGenerating) && (
-          <div
-            className="mt-5 w-full rounded-xl border border-[#e3def5] bg-[#faf9ff] p-4 text-sm leading-6"
+        {messages.length > 0 && (
+          <ol
+            className="mt-5 w-full space-y-3"
+            aria-label="Conversation with Folio AI"
             aria-live="polite"
           >
-            {isGenerating ? "Generating a response..." : error || answer}
+            {messages.map((message, index) => (
+              <li
+                key={`${index}-${message.role}`}
+                className={`rounded-xl border p-4 text-sm leading-6 ${
+                  message.role === "user"
+                    ? "ml-8 border-[#d9d1f6] bg-[#f2effc]"
+                    : "mr-8 border-[#e3def5] bg-[#faf9ff]"
+                }`}
+              >
+                <span className="mb-1 block text-xs font-semibold text-[#6c4fe0]">
+                  {message.role === "user" ? "You" : "Folio AI"}
+                </span>
+                <p className="whitespace-pre-wrap">{message.content}</p>
+              </li>
+            ))}
+            {isGenerating && (
+              <>
+                <li className="ml-8 rounded-xl border border-[#d9d1f6] bg-[#f2effc] p-4 text-sm leading-6">
+                  <span className="mb-1 block text-xs font-semibold text-[#6c4fe0]">
+                    You
+                  </span>
+                  <p className="whitespace-pre-wrap">{activePrompt}</p>
+                </li>
+                <li className="mr-8 rounded-xl border border-[#e3def5] bg-[#faf9ff] p-4 text-sm leading-6">
+                  <span className="mb-1 block text-xs font-semibold text-[#6c4fe0]">
+                    Folio AI
+                  </span>
+                  <p className="whitespace-pre-wrap">
+                    {streamingAnswer || "Generating a response..."}
+                  </p>
+                </li>
+              </>
+            )}
+          </ol>
+        )}
+        {isGenerating && messages.length === 0 && (
+          <div
+            className="mt-5 w-full space-y-3"
+            aria-live="polite">
+            <p className="ml-8 rounded-xl border border-[#d9d1f6] bg-[#f2effc] p-4 text-sm leading-6">
+              {activePrompt}
+            </p>
+            <p className="mr-8 rounded-xl border border-[#e3def5] bg-[#faf9ff] p-4 text-sm leading-6">
+              {streamingAnswer || "Generating a response..."}
+            </p>
           </div>
+        )}
+        {(error || isGenerating) && (
+          <p
+            className={`mt-4 w-full text-sm ${error ? "text-red-600" : "text-[#6c4fe0]"}`}
+            role={error ? "alert" : "status"}
+          >
+            {isGenerating ? "Generating a response..." : error}
+          </p>
         )}
         {answer && selectedRepo && (
           <div className="mt-3 w-full">
