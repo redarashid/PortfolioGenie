@@ -66,7 +66,10 @@ export interface PortfolioProject {
   language: string | null;
 }
 
+export type PortfolioThemeId = "midnight" | "ocean" | "graphite";
+
 export interface PortfolioDraft {
+  theme: PortfolioThemeId;
   personal: PersonalInfo;
   about: AboutInfo;
   skills: Skills;

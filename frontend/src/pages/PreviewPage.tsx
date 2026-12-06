@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   ArrowDown,
   ArrowUpRight,
   BriefcaseBusiness,
@@ -12,7 +13,11 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import UserAvatar from "../components/common/UserAvatar";
-import { SKILL_CATEGORIES } from "../components/Portfolio/portfolioData";
+import {
+  PORTFOLIO_THEMES,
+  SKILL_CATEGORIES,
+} from "../components/Portfolio/portfolioData";
+import { formatProjectDescription } from "../components/Portfolio/projectDescription";
 import { readPortfolioDraft } from "../components/Portfolio/usePortfolioDraft";
 import { readAuthUser } from "../services/auth.service";
 import type { SocialLinks } from "../components/Portfolio/types";
@@ -54,6 +59,9 @@ function formatDate(value: string): string {
 
 export default function PreviewPage() {
   const draft = readPortfolioDraft();
+  const selectedTheme =
+    PORTFOLIO_THEMES.find((theme) => theme.id === draft.theme) ||
+    PORTFOLIO_THEMES[0];
   const accountUser = readAuthUser();
   const displayName =
     draft.personal.fullName.trim() || accountUser?.name || "Your Name";
@@ -80,14 +88,20 @@ export default function PreviewPage() {
   return (
     <main className="min-h-screen overflow-hidden bg-[#f5f6fb] px-4 py-6 text-[#191a2d] sm:px-7 sm:py-10">
       <div className="pointer-events-none fixed inset-0 -z-0" aria-hidden="true">
-        <div className="absolute -left-40 top-20 size-96 rounded-full bg-violet-200/40 blur-3xl" />
+        <div
+          className="absolute -left-40 top-20 size-96 rounded-full blur-3xl"
+          style={{ backgroundColor: selectedTheme.accentSoft }}
+        />
         <div className="absolute -right-40 top-[28rem] size-96 rounded-full bg-cyan-100/60 blur-3xl" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-6xl">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-2xl bg-[#6554dc] text-white shadow-lg shadow-violet-200">
+            <span
+              className="grid size-11 place-items-center rounded-2xl text-white shadow-lg shadow-violet-200"
+              style={{ backgroundColor: selectedTheme.accent }}
+            >
               <Sparkles className="size-5" aria-hidden="true" />
             </span>
             <div>
@@ -103,24 +117,33 @@ export default function PreviewPage() {
             to="/my-portfolio"
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#302d4d] shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:text-[#6554dc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6554dc]"
           >
-            Edit portfolio
-            <ArrowUpRight className="size-4" aria-hidden="true" />
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Back to editor
           </Link>
         </header>
 
-        <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#17182c] text-white shadow-2xl shadow-indigo-950/15">
+        <section
+          className="relative isolate overflow-hidden rounded-[2rem] text-white shadow-2xl shadow-indigo-950/15"
+          style={{ backgroundColor: selectedTheme.heroBackground }}
+        >
           <div
             className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
             aria-hidden="true"
           >
-            <div className="absolute -right-16 -top-40 size-[26rem] rounded-full bg-violet-600/35 blur-3xl" />
+            <div
+              className="absolute -right-16 -top-40 size-[26rem] rounded-full blur-3xl"
+              style={{ backgroundColor: `${selectedTheme.accent}59` }}
+            />
             <div className="absolute -bottom-48 left-1/4 size-[28rem] rounded-full bg-cyan-500/20 blur-3xl" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(255,255,255,0.07),transparent_30%)]" />
           </div>
 
           <div className="grid items-center gap-12 px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-[1.25fr_0.75fr] lg:px-16 lg:py-16">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium uppercase tracking-[0.18em] text-violet-200">
+              <p
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium uppercase tracking-[0.18em]"
+                style={{ color: selectedTheme.accentLight }}
+              >
                 <span className="size-1.5 rounded-full bg-cyan-300" />
                 Portfolio · {draft.personal.title || "Developer"}
               </p>
@@ -129,9 +152,12 @@ export default function PreviewPage() {
               </p>
               <h1 className="mt-2 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
                 {displayName}
-                <span className="text-violet-300">.</span>
+                <span style={{ color: selectedTheme.accentLight }}>.</span>
               </h1>
-              <p className="mt-4 text-xl font-medium text-violet-200 sm:text-2xl">
+              <p
+                className="mt-4 text-xl font-medium sm:text-2xl"
+                style={{ color: selectedTheme.accentLight }}
+              >
                 {draft.personal.title || "Developer"}
               </p>
               <p className="mt-6 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
@@ -143,7 +169,11 @@ export default function PreviewPage() {
                 {displayEmail && (
                   <a
                     href={`mailto:${displayEmail}`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-violet-300 px-5 py-3 text-sm font-semibold text-[#211c46] transition hover:bg-violet-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    style={{
+                      backgroundColor: selectedTheme.accentLight,
+                      color: selectedTheme.buttonText,
+                    }}
                   >
                     <Mail className="size-4" aria-hidden="true" />
                     Get in touch
@@ -162,7 +192,11 @@ export default function PreviewPage() {
                 <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-300">
                   {location && (
                     <span className="inline-flex items-center gap-2">
-                      <MapPin className="size-4 text-violet-300" aria-hidden="true" />
+                      <MapPin
+                        className="size-4"
+                        style={{ color: selectedTheme.accentLight }}
+                        aria-hidden="true"
+                      />
                       {location}
                     </span>
                   )}
@@ -171,7 +205,11 @@ export default function PreviewPage() {
                       href={`tel:${draft.personal.phone}`}
                       className="inline-flex items-center gap-2 transition hover:text-white"
                     >
-                      <Phone className="size-4 text-violet-300" aria-hidden="true" />
+                      <Phone
+                        className="size-4"
+                        style={{ color: selectedTheme.accentLight }}
+                        aria-hidden="true"
+                      />
                       {draft.personal.phone}
                     </a>
                   )}
@@ -184,15 +222,27 @@ export default function PreviewPage() {
                 className="absolute -inset-5 rounded-[2.5rem] border border-white/10 rotate-6"
                 aria-hidden="true"
               />
-              <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.07] p-6 shadow-2xl backdrop-blur-sm sm:p-8">
+              <div
+                className="relative overflow-hidden rounded-[2rem] border border-white/10 p-6 shadow-2xl backdrop-blur-sm sm:p-8"
+                style={{ backgroundColor: `${selectedTheme.heroCard}e8` }}
+              >
                 <div className="flex items-start justify-between">
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/55">
                     Profile
                   </p>
-                  <Code2 className="size-5 text-violet-200" aria-hidden="true" />
+                  <Code2
+                    className="size-5"
+                    style={{ color: selectedTheme.accentLight }}
+                    aria-hidden="true"
+                  />
                 </div>
                 <div className="mt-8 flex justify-center">
-                  <div className="rounded-full bg-gradient-to-br from-violet-300 via-[#8978ff] to-cyan-300 p-1.5 shadow-xl shadow-violet-950/40">
+                  <div
+                    className="rounded-full p-1.5 shadow-xl shadow-violet-950/40"
+                    style={{
+                      backgroundImage: `linear-gradient(135deg, ${selectedTheme.accentLight}, ${selectedTheme.accent}, ${selectedTheme.accentSoft})`,
+                    }}
+                  >
                     <UserAvatar
                       user={{
                         id: accountUser?.id || "portfolio-preview",
@@ -207,7 +257,10 @@ export default function PreviewPage() {
                 </div>
                 <div className="mt-7 text-center">
                   <p className="text-xl font-semibold">{displayName}</p>
-                  <p className="mt-1 text-sm text-violet-200">
+                  <p
+                    className="mt-1 text-sm"
+                    style={{ color: selectedTheme.accentLight }}
+                  >
                     {draft.personal.title || "Building thoughtful digital experiences"}
                   </p>
                   {location && (
@@ -240,7 +293,10 @@ export default function PreviewPage() {
         <section id="projects" className="scroll-mt-8 py-16 sm:py-20">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7669c2]">
+              <p
+                className="text-xs font-semibold uppercase tracking-[0.2em]"
+                style={{ color: selectedTheme.accent }}
+              >
                 Selected work
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -266,7 +322,13 @@ export default function PreviewPage() {
                       aria-hidden="true"
                     />
                     <div className="relative flex items-start justify-between gap-4">
-                      <span className="grid size-12 place-items-center rounded-2xl bg-[#f0edff] text-[#6554dc]">
+                      <span
+                        className="grid size-12 place-items-center rounded-2xl"
+                        style={{
+                          backgroundColor: selectedTheme.accentSoft,
+                          color: selectedTheme.accent,
+                        }}
+                      >
                         <Code2 className="size-5" aria-hidden="true" />
                       </span>
                       <span className="text-sm font-semibold tracking-widest text-slate-300">
@@ -283,14 +345,19 @@ export default function PreviewPage() {
                         </span>
                       )}
                       <p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600">
-                        {project.description || "Project details coming soon."}
+                        {formatProjectDescription(
+                          project.description,
+                          project.name,
+                        ) ||
+                          "Project details coming soon."}
                       </p>
                       {url && (
                         <a
                           href={url}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#6554dc] transition hover:text-[#4535b0]"
+                          className="mt-6 inline-flex items-center gap-2 text-sm font-semibold transition hover:underline"
+                          style={{ color: selectedTheme.accent }}
                         >
                           Explore project
                           <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -303,7 +370,13 @@ export default function PreviewPage() {
             </div>
           ) : (
             <div className="rounded-3xl border border-dashed border-slate-300 bg-white/70 px-6 py-12 text-center">
-              <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-violet-100 text-[#6554dc]">
+              <span
+                className="mx-auto grid size-14 place-items-center rounded-2xl"
+                style={{
+                  backgroundColor: selectedTheme.accentSoft,
+                  color: selectedTheme.accent,
+                }}
+              >
                 <Code2 className="size-6" aria-hidden="true" />
               </span>
               <h3 className="mt-5 text-lg font-semibold">Your best work goes here</h3>
@@ -313,7 +386,8 @@ export default function PreviewPage() {
               </p>
               <Link
                 to="/my-portfolio#projects"
-                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#6554dc] hover:underline"
+                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+                style={{ color: selectedTheme.accent }}
               >
                 Add your first project
                 <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -326,7 +400,10 @@ export default function PreviewPage() {
           <section className="border-t border-slate-200/80 py-16 sm:py-20">
             <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7669c2]">
+                <p
+                  className="text-xs font-semibold uppercase tracking-[0.2em]"
+                  style={{ color: selectedTheme.accent }}
+                >
                   My toolkit
                 </p>
                 <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -350,7 +427,11 @@ export default function PreviewPage() {
                       {group.skills.map((skill) => (
                         <li
                           key={skill}
-                          className="rounded-lg bg-[#f4f2ff] px-3 py-1.5 text-xs font-medium text-[#594bb0]"
+                          className="rounded-lg px-3 py-1.5 text-xs font-medium"
+                          style={{
+                            backgroundColor: selectedTheme.accentSoft,
+                            color: selectedTheme.accent,
+                          }}
                         >
                           {skill}
                         </li>
@@ -398,7 +479,8 @@ export default function PreviewPage() {
                             {item.jobTitle || item.companyName}
                           </h3>
                           {item.jobTitle && item.companyName && (
-                            <p className="mt-1 text-sm text-[#6554dc]">
+                            <p                             className="mt-1 text-sm"
+                            style={{ color: selectedTheme.accent }}>
                               {item.companyName}
                               {item.employmentType && ` · ${item.employmentType}`}
                             </p>
@@ -445,7 +527,8 @@ export default function PreviewPage() {
                               {item.degree || item.fieldOfStudy}
                             </h3>
                             {item.institution && (
-                              <p className="mt-1 text-sm text-[#6554dc]">
+                              <p                               className="mt-1 text-sm"
+                              style={{ color: selectedTheme.accent }}>
                                 {item.institution}
                               </p>
                             )}
@@ -475,10 +558,16 @@ export default function PreviewPage() {
           </section>
         )}
 
-        <footer className="overflow-hidden rounded-[2rem] bg-[#17182c] px-6 py-10 text-white sm:px-10 sm:py-12">
+        <footer
+          className="overflow-hidden rounded-[2rem] px-6 py-10 text-white sm:px-10 sm:py-12"
+          style={{ backgroundColor: selectedTheme.heroBackground }}
+        >
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">
+              <p
+                className="text-xs font-semibold uppercase tracking-[0.2em]"
+                style={{ color: selectedTheme.accentLight }}
+              >
                 Let&apos;s connect
               </p>
               <h2 className="mt-3 max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">
@@ -492,7 +581,11 @@ export default function PreviewPage() {
             {displayEmail && (
               <a
                 href={`mailto:${displayEmail}`}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-300 px-5 py-3 text-sm font-semibold text-[#211c46] transition hover:bg-violet-200"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition hover:brightness-110"
+                style={{
+                  backgroundColor: selectedTheme.accentLight,
+                  color: selectedTheme.buttonText,
+                }}
               >
                 <Mail className="size-4" aria-hidden="true" />
                 {displayEmail}

@@ -115,7 +115,7 @@ export default function SkillsSection({ skills, onAdd, onRemove }: SkillsSection
         )}
 
         {activeSkills.length === 0 ? (
-          <div className="mt-6 flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-folio-soft bg-[#ddd9f3] px-6 py-12 text-center">
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-12 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-white text-folio-purple">
               <DotsIcon className="size-6" />
             </span>

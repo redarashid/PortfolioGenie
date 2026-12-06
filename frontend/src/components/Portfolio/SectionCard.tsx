@@ -11,7 +11,7 @@ interface SectionCardProps {
 
 export function SectionBadge({ children }: { children: ReactNode }) {
   return (
-    <span className="shrink-0 rounded-md bg-[#efeef3] px-3 py-1.5 text-xs font-semibold tracking-wide text-folio-muted">
+    <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold tracking-wide text-slate-500">
       {children}
     </span>
   );
@@ -31,11 +31,11 @@ export default function SectionCard({
     <section
       id={id}
       aria-labelledby={titleId}
-      className="rounded-[1.75rem] border-2 border-folio-soft bg-white p-6 sm:p-8"
+      className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-8"
     >
       <header className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#ebe8fa] text-folio-purple">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-100 to-indigo-50 text-folio-purple ring-1 ring-violet-100">
             {icon}
           </span>
           <div>

@@ -1,6 +1,7 @@
 import type {
   FormErrors,
   PortfolioDraft,
+  PortfolioThemeId,
   SkillCategory,
   Education,
   SocialLinks,
@@ -14,6 +15,57 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
 ];
 
 export const SUMMARY_MAX_LENGTH = 600;
+export const DEFAULT_PORTFOLIO_THEME: PortfolioThemeId = "midnight";
+
+export const PORTFOLIO_THEMES = [
+  {
+    id: "midnight",
+    name: "Midnight",
+    description: "A confident dark canvas with refined violet highlights.",
+    heroBackground: "#17182c",
+    heroCard: "#25243d",
+    accent: "#8978ff",
+    accentLight: "#d6c9ff",
+    accentSoft: "#f0edff",
+    buttonText: "#211c46",
+  },
+  {
+    id: "ocean",
+    name: "Ocean",
+    description: "A calm deep-blue look with crisp aqua details.",
+    heroBackground: "#102735",
+    heroCard: "#1a3b49",
+    accent: "#2bb9a8",
+    accentLight: "#a6f1e7",
+    accentSoft: "#e5f8f5",
+    buttonText: "#103832",
+  },
+  {
+    id: "graphite",
+    name: "Graphite",
+    description: "A minimal charcoal style with warm amber accents.",
+    heroBackground: "#211f1c",
+    heroCard: "#373127",
+    accent: "#d3974b",
+    accentLight: "#f5d6a5",
+    accentSoft: "#fbf1e4",
+    buttonText: "#392713",
+  },
+] as const satisfies readonly {
+  id: PortfolioThemeId;
+  name: string;
+  description: string;
+  heroBackground: string;
+  heroCard: string;
+  accent: string;
+  accentLight: string;
+  accentSoft: string;
+  buttonText: string;
+}[];
+
+export function isPortfolioThemeId(value: unknown): value is PortfolioThemeId {
+  return PORTFOLIO_THEMES.some((theme) => theme.id === value);
+}
 
 export const emptyEducation: Education = {
   id: "",
@@ -56,6 +108,7 @@ export const COUNTRIES = [
 ];
 
 export const emptyDraft: PortfolioDraft = {
+  theme: DEFAULT_PORTFOLIO_THEME,
   personal: {
     fullName: "",
     title: "",

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { emptyDraft, createEmptyEducation, emptySocialLinks, } from "./portfolioData";
+import {
+  DEFAULT_PORTFOLIO_THEME,
+  emptyDraft,
+  createEmptyEducation,
+  emptySocialLinks,
+  isPortfolioThemeId,
+} from "./portfolioData";
 import type {
   AboutInfo,
   PersonalInfo,
@@ -50,6 +56,9 @@ function readStoredDraft(): StoredDraft | null {
     return {
       savedAt: parsed.savedAt,
       draft: {
+        theme: isPortfolioThemeId(parsed.draft.theme)
+          ? parsed.draft.theme
+          : DEFAULT_PORTFOLIO_THEME,
         personal: { ...emptyDraft.personal, ...parsed.draft.personal },
         about: { ...emptyDraft.about, ...parsed.draft.about },
         skills: { ...emptyDraft.skills, ...parsed.draft.skills },
@@ -103,6 +112,11 @@ export function usePortfolioDraft() {
   const [isLoading, setIsLoading] = useState(hasAuthToken);
   const initialDraft = useRef(draft);
   const draftRef = useRef(draft);
+
+  const replaceDraft = useCallback((value: PortfolioDraft) => {
+    draftRef.current = value;
+    setDraft(value);
+  }, []);
 
   const persist = useCallback((value: PortfolioDraft): boolean => {
     const savedAt = new Date();
@@ -193,6 +207,9 @@ export function usePortfolioDraft() {
 
         const normalizedRemoteDraft = {
           ...remoteDraft,
+          theme: isPortfolioThemeId(remoteDraft.theme)
+            ? remoteDraft.theme
+            : DEFAULT_PORTFOLIO_THEME,
           personal: {
             ...emptyDraft.personal,
             ...remoteDraft.personal,
@@ -384,6 +401,8 @@ const saveProject = useCallback(
     removeProject,
     saveProject,
     updateSocialLinks,
+    replaceDraft,
+    saveDraft,
     saveNow,
   };
 }

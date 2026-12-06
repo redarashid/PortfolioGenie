@@ -20,7 +20,7 @@ export default function SaveBar({
     : "Never";
 
   return (
-    <div className="sticky bottom-0 z-10 flex flex-col gap-3 bg-folio-dark px-6 py-4 text-white sm:flex-row sm:items-center sm:justify-between sm:px-10">
+    <div className="sticky bottom-0 z-20 flex flex-col gap-3 border-t border-white/10 bg-folio-dark/95 px-4 py-3 text-white shadow-[0_-12px_30px_rgba(27,26,51,0.12)] backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-4 lg:px-10">
       <p className="flex items-center gap-3 text-sm" role="status">
         <span className="size-3 shrink-0 rounded-full bg-[#38c7b5]" aria-hidden="true" />
         <span>

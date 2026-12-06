@@ -1,5 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  ArrowUpRight,
+  Code2,
+  ExternalLink,
+  RotateCcw,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { generateAiContent } from "../../services/ai.service";
 import AboutSection from "./AboutSection";
 import PersonalInfoSection from "./PersonalInfoSection";
@@ -9,6 +17,7 @@ import SkillsSection from "./SkillsSection";
 import WorkExperienceSection from "./WorkExperience";
 import EducationSection from "./EducationSection";
 import {
+  emptyDraft,
   TOTAL_SECTIONS,
   countCompletedSections,
   getErrors,
@@ -38,12 +47,15 @@ export default function MyPortfolio() {
     updateProject,
     removeProject,
     updateSocialLinks,
+    replaceDraft,
+    saveDraft,
     saveNow,
   } = usePortfolioDraft();
   const [showErrors, setShowErrors] = useState(false);
   const [aiError, setAiError] = useState("");
   const [isGeneratingBio, setIsGeneratingBio] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [saveError, setSaveError] = useState("");
   const navigate = useNavigate();
@@ -114,6 +126,37 @@ export default function MyPortfolio() {
     }
   };
 
+  const handleStartOver = async () => {
+    const confirmed = window.confirm(
+      "Start a new portfolio? This clears all saved portfolio details and projects. If you are signed in, the empty portfolio will also be synced to your account.",
+    );
+    if (!confirmed) return;
+
+    setShowErrors(false);
+    setSaveMessage("");
+    setSaveError("");
+    setIsResetting(true);
+    setIsSaving(true);
+    replaceDraft(emptyDraft);
+    try {
+      const result = await saveDraft(emptyDraft);
+      setSaveMessage(result.ok ? result.message : "");
+      setSaveError(result.ok ? "" : result.message);
+      if (result.ok) {
+        const notice = addNotification(
+          "Portfolio reset",
+          result.message,
+        );
+        if (!notice.ok) {
+          setSaveMessage(`${result.message} ${notice.message || ""}`);
+        }
+      }
+    } finally {
+      setIsResetting(false);
+      setIsSaving(false);
+    }
+  };
+
   const handleRemoveProject = async (id: string, name: string) => {
     const result = await removeProject(id);
     if (!result.ok) {
@@ -128,21 +171,46 @@ export default function MyPortfolio() {
   };
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="flex-1 px-4 pt-8 pb-12 sm:px-8 lg:px-10 xl:px-14">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <h1 className="text-4xl font-bold text-folio-ink lg:text-5xl">
-              My Portfolio
-            </h1>
-            <p className="mt-3 text-sm text-folio-ink">
-              Fill in your information to build your professional portfolio.
-            </p>
+    <div className="flex flex-1 flex-col bg-gradient-to-b from-slate-50/80 via-white to-white">
+      <div className="flex-1 px-4 pt-6 pb-12 sm:px-8 sm:pt-8 lg:px-10 xl:px-14">
+        <section className="relative isolate overflow-hidden rounded-[2rem] border border-violet-100 bg-gradient-to-br from-white via-violet-50/70 to-indigo-50/80 p-6 shadow-sm sm:p-8">
+          <div
+            className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full bg-violet-200/30 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white/80 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-folio-purple">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                Portfolio builder
+              </p>
+              <h1 className="mt-4 text-3xl font-bold tracking-tight text-folio-ink sm:text-4xl lg:text-5xl">
+                My Portfolio
+              </h1>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+                Shape your experience, skills, and projects into a portfolio
+                that tells your professional story.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void handleStartOver()}
+                  disabled={isSaving || isResetting}
+                  className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white/80 px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60"
+                >
+                  <RotateCcw className="size-4" aria-hidden="true" />
+                  {isResetting ? "Clearing..." : "Start over"}
+                </button>
+                <span className="text-xs font-medium text-slate-500">
+                  Your changes are saved as you work
+                </span>
+              </div>
+            </div>
+            <ProfileCompletion completed={completed} total={TOTAL_SECTIONS} />
           </div>
-          <ProfileCompletion completed={completed} total={TOTAL_SECTIONS} />
-        </div>
+        </section>
 
-        <div className="mt-8 flex flex-col gap-8">
+        <div className="mt-7 flex flex-col gap-6">
           {syncError && (
             <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
               Your draft is saved on this device, but account sync failed: {syncError}
@@ -208,26 +276,30 @@ export default function MyPortfolio() {
                 {draft.projects.map((project) => (
                   <li
                     key={project.id}
-                    className="rounded-xl border border-gray-200 p-4"
+                    className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-violet-50/50 p-5 shadow-sm"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <h3 className="font-semibold text-folio-ink">
+                    <div className="flex flex-wrap items-start gap-3">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-100 text-folio-purple">
+                        <Code2 className="size-5" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate font-semibold text-folio-ink">
                           {project.name}
                         </h3>
-                        <p className="mt-1 text-sm text-folio-muted">
+                        <p className="mt-1 text-xs text-folio-muted">
                           {project.language || "Language not specified"}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => void handleRemoveProject(project.id, project.name)}
-                        className="text-sm font-medium text-red-600 hover:underline"
+                        aria-label={`Remove ${project.name}`}
+                        className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                       >
-                        Remove
+                        <Trash2 className="size-4" aria-hidden="true" />
                       </button>
                     </div>
-                    <label className="mt-4 block text-sm font-medium text-folio-ink">
+                    <label className="mt-5 block text-sm font-semibold text-folio-ink">
                       Project description
                       <textarea
                         value={project.description}
@@ -237,25 +309,39 @@ export default function MyPortfolio() {
                           })
                         }
                         rows={3}
-                        className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-folio-purple focus:outline-none"
+                        className="mt-2 w-full resize-y rounded-xl border border-slate-200 bg-white/90 px-4 py-3 text-sm leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-folio-purple focus:ring-4 focus:ring-violet-100"
                       />
                     </label>
                     <a
                       href={project.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-3 inline-block text-sm font-medium text-folio-purple underline"
+                      className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-folio-purple transition hover:text-violet-800 hover:underline"
                     >
                       View repository
+                      <ExternalLink className="size-3.5" aria-hidden="true" />
                     </a>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-folio-muted">
-                No projects yet. Open Folio AI and choose a GitHub repository to
-                add one.
-              </p>
+              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-5 py-8 text-center">
+                <p className="text-sm font-medium text-folio-ink">
+                  No projects added yet
+                </p>
+                <p className="mt-1 text-sm text-folio-muted">
+                  Import a GitHub repository from Folio AI to showcase your
+                  work here.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigate("/ai?attachRepo=1")}
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-folio-purple px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+                >
+                  Import a project
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </button>
+              </div>
             )}
           </SectionCard>
           <SocialLinksSection

@@ -3,6 +3,7 @@ import { LoaderCircle, Sparkles } from "lucide-react";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import OnboardingPage from "./pages/OnboardingPage";
 import MyPortfolioPage from "./pages/MyPortfolioPage";
 import HomePage from "./components/Home/HomeHero";
 import FolioAIPage from "./pages/FolioAIPage";
@@ -40,6 +41,7 @@ function App() {
         <Route path='/help' element={<HelpSupportPage />} />
         <Route path='/preview' element={<PreviewPage />} />
         <Route path='/register' element={<RegisterPage />} />
+        <Route path='/onboarding' element={<OnboardingPage />} />
         <Route path="/auth/github/callback" element={<GitHubCallbackPage />} />
         <Route path="/logout" element={<LogoutPage />} />
         <Route path="*" element={<NotFoundPage />} />

@@ -6,7 +6,7 @@ import type {
 } from "react";
 
 const controlBase =
-  "w-full rounded-xl border bg-white px-5 text-base text-folio-ink placeholder:text-folio-muted/70 focus:outline-2 focus:outline-offset-2 focus:outline-folio-purple";
+  "w-full rounded-xl border bg-white px-5 text-base text-folio-ink shadow-sm shadow-slate-900/[0.02] placeholder:text-folio-muted/70 focus:border-folio-purple focus:outline-none focus:ring-4 focus:ring-violet-100";
 
 interface FieldShellProps {
   id: string;

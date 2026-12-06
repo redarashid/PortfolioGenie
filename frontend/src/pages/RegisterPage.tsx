@@ -22,7 +22,7 @@ export default function RegisterPage() {
     setIsSubmitting(true);
     try {
       await registerAccount(formData);
-      navigate("/home");
+      navigate("/onboarding");
     } catch (requestError) {
       setError(
         requestError instanceof Error

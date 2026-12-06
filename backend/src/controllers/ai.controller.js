@@ -4,7 +4,7 @@ import { Groq } from "groq-sdk";
 const taskInstructions = {
   bio: "Write a concise, professional developer About Me bio using only the supplied facts. Do not invent achievements.",
   project:
-    "Rewrite the supplied project description as a clear, concise, SEO-friendly portfolio project summary. Do not invent features or metrics.",
+    "Write a concise, professional 1–2 sentence portfolio summary using only the supplied facts. Return plain text only: no Markdown, headings, bullet points, URLs, repository names, language labels, or star counts. Do not invent features, outcomes, or metrics.",
   assistant:
     "Help a software developer improve portfolio content. Be concise, practical, and do not invent facts or achievements.",
 };

@@ -14,11 +14,11 @@ export default function EducationSection({
   onRemove,
 }: Props) {
   return (
-    <section className="rounded-2xl border-2 border-[#A5A5F5] bg-white p-5 sm:p-7">
+    <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       {/* Section Header */}
-      <div className="mb-6 flex items-center justify-between border-b border-gray-100 pb-6">
+      <div className="mb-6 flex items-center justify-between gap-4 border-b border-slate-100 pb-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-indigo-50 text-folio-purple ring-1 ring-violet-100">
             <svg
               className="h-6 w-6"
               viewBox="0 0 24 24"
@@ -35,14 +35,14 @@ export default function EducationSection({
           </div>
 
           <div>
-            <h2 className="font-semibold text-gray-800">Education</h2>
-            <p className="text-xs text-gray-500">
+            <h2 className="text-xl font-bold text-folio-ink">Education</h2>
+            <p className="mt-1 text-sm text-folio-muted">
               Add your academic degrees, certifications, or bootcamp credentials.
             </p>
           </div>
         </div>
 
-        <span className="rounded bg-gray-100 px-2 py-1 text-xs text-gray-500">
+        <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold tracking-wide text-slate-500">
           SEC. 05
         </span>
       </div>
@@ -50,22 +50,22 @@ export default function EducationSection({
         {education.map((item, index) => (
           <div
             key={item.id}
-            className="rounded-xl border-2 border-[#A5A5F5] p-4 sm:p-7"
+            className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 sm:p-6"
           >
             <div className="mb-6 flex items-center justify-between border-b border-gray-100 pb-5">
-              <h3 className="text-sm font-semibold text-gray-800">
+              <h3 className="text-sm font-semibold text-folio-ink">
                 Credential #{index + 1}
               </h3>
 
               <div className="flex items-center gap-4">
-                <span className="text-xs font-medium text-gray-500">
+                <span className="text-xs font-medium text-slate-500">
                   Degree or Diploma
                 </span>
 
                 <button
                   type="button"
                   onClick={() => onRemove(item.id)}
-                  className="text-xs text-red-500 hover:text-red-700"
+                  className="rounded-lg px-2 py-1 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
                 >
                   Remove
                 </button>
@@ -149,7 +149,7 @@ export default function EducationSection({
       <button
         type="button"
         onClick={onAdd}
-        className="mt-7 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-purple-300 py-5 text-sm font-medium text-purple-600 transition-colors hover:bg-purple-50"
+        className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-violet-200 bg-violet-50/50 py-4 text-sm font-semibold text-folio-purple transition hover:border-violet-300 hover:bg-violet-50"
       >
         <span className="text-lg">+</span>
         Add Another Education
@@ -159,7 +159,7 @@ export default function EducationSection({
 }
 
 const inputClass =
-  "w-full rounded-lg border border-[#D8D0F0] bg-white px-3 py-3 text-xs outline-none transition focus:border-purple-400 focus:ring-2 focus:ring-purple-100";
+  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-folio-ink outline-none transition focus:border-folio-purple focus:ring-4 focus:ring-violet-100";
 
 function Field({
   label,
@@ -170,7 +170,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-2 block text-xs font-medium text-gray-700">
+      <label className="mb-2 block text-sm font-semibold text-folio-ink">
         {label}
       </label>
       {children}

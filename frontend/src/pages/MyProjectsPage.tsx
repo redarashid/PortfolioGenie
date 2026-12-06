@@ -1,8 +1,15 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpRight, Code2, FolderGit2, Search, Trash2 } from "lucide-react";
+import {
+  ArrowUpRight,
+  Code2,
+  FolderGit2,
+  Search,
+  Trash2,
+} from "lucide-react";
 import WorkspaceLayout from "../components/Workspace/WorkspaceLayout";
 import { usePortfolioDraft } from "../components/Portfolio/usePortfolioDraft";
+import { formatProjectDescription } from "../components/Portfolio/projectDescription";
 import { addNotification } from "../services/notification.service";
 
 export default function MyProjectsPage() {
@@ -64,7 +71,10 @@ export default function MyProjectsPage() {
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-folio-muted" aria-live="polite">
-            {draft.projects.length} {draft.projects.length === 1 ? "project" : "projects"} in your portfolio
+            <span className="font-semibold text-folio-ink">
+              {draft.projects.length}
+            </span>{" "}
+            {draft.projects.length === 1 ? "project" : "projects"} in your portfolio
           </p>
           <label className="relative block w-full sm:max-w-sm">
             <span className="sr-only">Search saved projects</span>
@@ -106,26 +116,48 @@ export default function MyProjectsPage() {
             {filteredProjects.map((project) => (
               <li
                 key={project.id}
-                className="motion-card flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="motion-card group relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-white to-violet-50/70 p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl hover:shadow-violet-950/10"
               >
-                <div className="flex items-start gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-50 text-folio-purple">
+                <span
+                  className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-400 to-indigo-400"
+                  aria-hidden="true"
+                />
+                <span
+                  className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full bg-violet-200/40 blur-3xl transition group-hover:bg-violet-300/50"
+                  aria-hidden="true"
+                />
+                <div className="relative flex items-start gap-4">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-100 to-indigo-100 text-folio-purple shadow-sm">
                     <Code2 className="size-5" aria-hidden="true" />
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <h2 className="truncate font-semibold text-folio-ink">{project.name}</h2>
-                    <p className="mt-1 text-xs text-folio-muted">
-                      {project.language || "Language not specified"}
-                    </p>
+                  <div className="min-w-0 flex-1 pt-0.5">
+                    <h2 className="truncate text-lg font-bold tracking-tight text-folio-ink">
+                      {project.name}
+                    </h2>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-100 bg-white/80 px-2.5 py-1 text-xs font-medium text-slate-600">
+                        <span
+                          className="size-1.5 rounded-full bg-folio-purple"
+                          aria-hidden="true"
+                        />
+                        {project.language || "GitHub repository"}
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <p className="mt-4 line-clamp-4 min-h-20 text-sm leading-6 text-slate-600">
-                  {project.description || "No description yet. Add one in your portfolio editor."}
-                </p>
-                <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+                <div className="relative mt-6 min-h-32 rounded-2xl border border-white/80 bg-white/75 p-4 shadow-sm shadow-slate-900/[0.02]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                    Project overview
+                  </p>
+                  <p className="mt-2 line-clamp-4 text-sm leading-6 text-slate-600">
+                    {formatProjectDescription(project.description, project.name) ||
+                      "Add a short project overview to highlight what you built."}
+                  </p>
+                </div>
+                <div className="relative mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-violet-100/80 pt-4">
                   <Link
                     to="/my-portfolio#projects"
-                    className="text-sm font-semibold text-folio-purple hover:underline"
+                    className="text-sm font-semibold text-folio-purple transition hover:text-violet-800 hover:underline"
                   >
                     Edit details
                   </Link>
@@ -133,23 +165,24 @@ export default function MyProjectsPage() {
                     href={project.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-sm text-folio-muted hover:text-folio-ink"
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-violet-50 hover:text-folio-purple"
                   >
-                    Repository <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    View repository
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </a>
                   {confirmingDelete === project.id ? (
-                    <span className="ml-auto flex items-center gap-2 text-xs">
+                    <span className="flex items-center gap-2 text-xs">
                       <button
                         type="button"
                         onClick={() => setConfirmingDelete(null)}
-                        className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100"
+                        className="rounded-lg px-2.5 py-2 text-slate-600 hover:bg-slate-100"
                       >
                         Cancel
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleRemove(project.id, project.name)}
-                        className="rounded-md bg-rose-600 px-2 py-1 font-semibold text-white hover:bg-rose-700"
+                        className="rounded-lg bg-rose-600 px-2.5 py-2 font-semibold text-white hover:bg-rose-700"
                       >
                         Confirm
                       </button>
@@ -159,7 +192,8 @@ export default function MyProjectsPage() {
                       type="button"
                       onClick={() => setConfirmingDelete(project.id)}
                       aria-label={`Remove ${project.name}`}
-                      className="ml-auto rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                      title="Remove project"
+                      className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
                     </button>

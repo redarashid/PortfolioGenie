@@ -11,13 +11,13 @@ export default function ProfileCompletion({ completed, total }: ProfileCompletio
   return (
     <aside
       aria-label="Profile completion"
-      className="w-full rounded-2xl border-2 border-folio-soft bg-white p-4 sm:w-[390px] sm:shrink-0"
+      className="w-full max-w-[390px] rounded-2xl border border-white/80 bg-white/85 p-4 shadow-lg shadow-violet-950/5 backdrop-blur-sm sm:shrink-0"
     >
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-semibold whitespace-nowrap text-folio-ink">
           Profile Completion: {percent}%
         </p>
-        <span className="rounded-full bg-[#ebe8fa] px-3 py-1 text-xs font-medium whitespace-nowrap text-folio-purple">
+        <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold whitespace-nowrap text-folio-purple">
           {completed} of {total} Sections
         </span>
       </div>
@@ -28,10 +28,10 @@ export default function ProfileCompletion({ completed, total }: ProfileCompletio
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="mt-3 h-2 overflow-hidden rounded-full bg-[#ebe8fa]"
+        className="mt-3 h-2 overflow-hidden rounded-full bg-violet-100"
       >
         <div
-          className="h-full rounded-full bg-folio-purple transition-all"
+          className="h-full rounded-full bg-gradient-to-r from-violet-500 to-indigo-500 transition-all"
           style={{ width: `${percent}%` }}
         />
       </div>
