@@ -12,6 +12,7 @@ import {
   readPortfolioDraft,
   usePortfolioDraft,
 } from "../components/Portfolio/usePortfolioDraft";
+import ThemeToggle from "../components/common/ThemeMode";
 import type {
   PortfolioDraft,
   PortfolioThemeId,
@@ -157,6 +158,7 @@ export default function OnboardingPage() {
               Folio<span className="text-[#6753db]">.</span>
             </span>
           </Link>
+          <ThemeToggle className="ml-auto mr-4 text-folio-ink" />
           <p className="text-sm text-slate-500">
             Step {step} <span className="text-slate-300">/ 2</span>
           </p>

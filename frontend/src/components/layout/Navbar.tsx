@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import ThemeToggle from "../common/ThemeMode";
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -54,6 +55,7 @@ function Navbar() {
 
         {/* الأزرار للشاشات الكبيرة */}
         <div className='hidden shrink-0 items-center gap-4 sm:flex'>
+          <ThemeToggle className="text-[#19182A]" />
           <Link
             to='/login'
             className='whitespace-nowrap text-xs font-medium text-[#1F1D32] transition hover:text-violet-600'
@@ -78,15 +80,18 @@ function Navbar() {
         </div>
 
         {/* زرار القائمة للموبايل */}
-        <button
-          type='button'
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isMenuOpen}
-          className='flex h-10 w-10 items-center justify-center rounded-lg text-2xl text-[#201D2E] transition hover:bg-gray-100 sm:hidden'
-        >
-          {isMenuOpen ? "×" : "☰"}
-        </button>
+        <div className="flex items-center gap-2 sm:hidden">
+          <ThemeToggle className="text-[#19182A]" />
+          <button
+            type='button'
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMenuOpen}
+            className='flex h-10 w-10 items-center justify-center rounded-lg text-2xl text-[#201D2E] transition hover:bg-gray-100'
+          >
+            {isMenuOpen ? "×" : "☰"}
+          </button>
+        </div>
       </div>
 
       {/* قائمة الموبايل المنسدلة */}

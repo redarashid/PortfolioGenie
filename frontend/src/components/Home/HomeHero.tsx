@@ -10,6 +10,7 @@ import { logoutAccount } from "../../services/auth.service";
 import useAuthUser from "../../hooks/useAuthUser";
 import UserAvatar from "../common/UserAvatar";
 import NotificationBell from "../common/NotificationBell";
+import ThemeToggle from "../common/ThemeMode";
 
 /* ------------------------------------------------------------------ */
 /* Types                                                              */
@@ -203,7 +204,7 @@ function Topbar({
 
       <div className="ml-auto flex items-center gap-4 sm:gap-6">
         <form
-          className="relative hidden w-72 md:block"
+          className="relative hidden w-72 lg:block"
           onSubmit={(event) => {
             event.preventDefault();
             if (search.trim()) onSearch(search.trim());
@@ -222,6 +223,7 @@ function Topbar({
           />
         </form>
 
+        <ThemeToggle className="text-white" />
         <NotificationBell />
         <IconButton
           label="Help"
@@ -416,7 +418,7 @@ export default function HomePage() {
 
   return (
     <>
-      <div className="min-h-screen bg-[#2a2341] font-['Inter',sans-serif] text-white antialiased">
+      <div className="home-dashboard min-h-screen bg-[#2a2341] font-['Inter',sans-serif] text-white antialiased">
         <div className="flex min-h-screen flex-col">
           <Topbar
             user={user}

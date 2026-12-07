@@ -4,6 +4,7 @@ import WorkspaceLogo from "./WorkspaceLogo";
 import useAuthUser from "../../hooks/useAuthUser";
 import UserAvatar from "../common/UserAvatar";
 import NotificationBell from "../common/NotificationBell";
+import ThemeToggle from "../common/ThemeMode";
 import {
   CrownIcon,
   HelpCircleIcon,
@@ -60,7 +61,7 @@ export default function Topbar({
       </button>
 
       <div className="ml-auto flex items-center gap-2 sm:gap-4">
-        <form onSubmit={handleSearch} className="relative hidden md:block">
+        <form onSubmit={handleSearch} className="relative hidden lg:block">
           <label className="sr-only" htmlFor="workspace-search">
             Search your projects
           </label>
@@ -75,6 +76,7 @@ export default function Topbar({
           />
         </form>
 
+        <ThemeToggle />
         <NotificationBell />
         <button
           type="button"

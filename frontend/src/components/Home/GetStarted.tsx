@@ -60,7 +60,7 @@ export default function GetStarted() {
   });
 
   return (
-    <section className="bg-[#2a2341] px-6 pb-16 text-white lg:px-8">
+    <section className="home-getstarted bg-[#2a2341] px-6 pb-16 text-white lg:px-8">
       <div className="mx-auto max-w-6xl rounded-3xl border border-white/10 bg-[#322a49] p-6 sm:p-8 lg:p-10">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>

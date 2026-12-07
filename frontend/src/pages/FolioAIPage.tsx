@@ -14,6 +14,7 @@ import { logoutAccount } from "../services/auth.service";
 import useAuthUser from "../hooks/useAuthUser";
 import UserAvatar from "../components/common/UserAvatar";
 import NotificationBell from "../components/common/NotificationBell";
+import ThemeToggle from "../components/common/ThemeMode";
 import { addNotification } from "../services/notification.service";
 import Sidebar from "../components/Workspace/Sidebar";
 import { usePortfolioDraft } from "../components/Portfolio/usePortfolioDraft";
@@ -274,6 +275,7 @@ export default function FolioAssistant() {
               className="w-full bg-transparent text-xs outline-none placeholder:text-white"
             />
           </form>
+          <ThemeToggle className="text-white" />
           <NotificationBell />
           <button
             type="button"

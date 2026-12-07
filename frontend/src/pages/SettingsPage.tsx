@@ -1,13 +1,15 @@
 import { Link } from "react-router-dom";
-import { Bell, ChevronRight, CircleUserRound, FolderKanban, SlidersHorizontal } from "lucide-react";
+import { Bell, ChevronRight, CircleUserRound, FolderKanban, Moon, SlidersHorizontal, Sun } from "lucide-react";
 import WorkspaceLayout from "../components/Workspace/WorkspaceLayout";
 import UserAvatar from "../components/common/UserAvatar";
+import { useThemeMode } from "../components/common/ThemeModeContext";
 import useAuthUser from "../hooks/useAuthUser";
 import useNotifications from "../hooks/useNotifications";
 import { usePortfolioDraft } from "../components/Portfolio/usePortfolioDraft";
 
 export default function SettingsPage() {
   const { user, error: accountError } = useAuthUser();
+  const { mode, toggleMode } = useThemeMode();
   const { enabled, error: notificationError, updateEnabled } = useNotifications();
   const { draft, isLoading, syncError, storageError } = usePortfolioDraft();
 
@@ -51,6 +53,41 @@ export default function SettingsPage() {
               >
                 Edit profile <ChevronRight className="size-4" aria-hidden="true" />
               </Link>
+            </div>
+          </section>
+
+          <section className="motion-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold text-folio-ink">Appearance</h2>
+                <p className="mt-1 text-sm text-folio-muted">
+                  Choose the theme used across Folio.
+                </p>
+              </div>
+              <div className="flex gap-2" role="group" aria-label="Color theme">
+                {(["light", "dark"] as const).map((theme) => {
+                  const isSelected = mode === theme;
+                  const Icon = theme === "light" ? Sun : Moon;
+                  return (
+                    <button
+                      key={theme}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => {
+                        if (!isSelected) toggleMode();
+                      }}
+                      className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium capitalize transition ${
+                        isSelected
+                          ? "border-folio-purple bg-folio-purple text-white"
+                          : "border-slate-200 bg-white text-folio-ink hover:bg-slate-50"
+                      }`}
+                    >
+                      <Icon className="size-4" aria-hidden="true" />
+                      {theme}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </section>
 
