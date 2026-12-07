@@ -27,6 +27,13 @@ Our goal is to help junior developers present their work effectively and build a
 - **Code Quality:** ESLint
 - **Version Control:** Git & GitHub
 
+### Frontend source layout
+
+- `frontend/src/main.tsx` starts the React application; `App.tsx` provides the app shell.
+- `frontend/src/routes/AppRoutes.tsx` maps URLs to page components in `pages/`.
+- `frontend/src/components/` groups reusable UI by area (`Landing`, `Portfolio`, `Workspace`, and shared `common`/`ui` components).
+- `frontend/src/layouts/` contains shared page layouts; `services/` and `hooks/` contain API integrations and reusable React hooks.
+
 ## 👥 Team
 
 This project is developed collaboratively by a team of developers.

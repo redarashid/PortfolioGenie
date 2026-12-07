@@ -9,7 +9,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import WorkspaceLayout from "../components/Workspace/WorkspaceLayout";
+import WorkspaceLayout from "../layouts/WorkspaceLayout";
 import { usePortfolioDraft } from "../components/Portfolio/usePortfolioDraft";
 import ProjectCover from "../components/Portfolio/ProjectCover";
 import ProjectSkills from "../components/Portfolio/ProjectSkills";

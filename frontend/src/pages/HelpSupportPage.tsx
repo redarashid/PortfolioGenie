@@ -10,7 +10,7 @@ import {
   Settings2,
   Sparkles,
 } from "lucide-react";
-import WorkspaceLayout from "../components/Workspace/WorkspaceLayout";
+import WorkspaceLayout from "../layouts/WorkspaceLayout";
 
 const HELP_LINKS = [
   {

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { logoutAccount } from "../../services/auth.service";
-import Sidebar from "./Sidebar";
-import Topbar from "./Topbar";
+import { logoutAccount } from "../services/auth.service";
+import Sidebar from "../components/Workspace/Sidebar";
+import Topbar from "../components/Workspace/Topbar";
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);

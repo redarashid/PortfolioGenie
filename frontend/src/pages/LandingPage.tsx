@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
-import Navbar from '../components/layout/Navbar'
-import Hero from '../components/layout/Hero'
-import ProductPreview from '../components/Landing/ProductPreview'
-import { WhySection, FeaturesSection } from '../components/Landing'
-import HowItWorks from '../components/Landing/HowItWorks/HowItWorks'
-import Testimonial from '../components/Landing/Testimonial/Testimonial'
-import CTASection from '../components/layout/Footer/CTASection'
+import Navbar from "../components/Landing/Navbar";
+import Hero from "../components/Landing/Hero";
+import ProductPreview from "../components/Landing/ProductPreview";
+import { WhySection, FeaturesSection } from "../components/Landing";
+import HowItWorks from "../components/Landing/HowItWorks/HowItWorks";
+import Testimonial from "../components/Landing/Testimonial/Testimonial";
+import CTASection from "../components/Landing/Footer/CTASection";
 
 export default function LandingPage() {
     const [showBackToTop, setShowBackToTop] = useState(

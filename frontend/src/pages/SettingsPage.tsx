@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Bell, ChevronRight, CircleUserRound, FolderKanban, Moon, SlidersHorizontal, Sun } from "lucide-react";
-import WorkspaceLayout from "../components/Workspace/WorkspaceLayout";
+import WorkspaceLayout from "../layouts/WorkspaceLayout";
 import UserAvatar from "../components/common/UserAvatar";
 import { useThemeMode } from "../components/common/ThemeModeContext";
 import useAuthUser from "../hooks/useAuthUser";
