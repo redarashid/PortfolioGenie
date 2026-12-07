@@ -174,13 +174,23 @@ export default function FolioAssistant() {
     setIsAddingProject(true);
     try {
       const skills = selectedRepo.language ? [selectedRepo.language] : [];
-      const image = await generateProjectCover({
-        projectName: selectedRepo.name,
-        summary: answer,
-        description: selectedRepo.description || "",
-        language: selectedRepo.language || "",
-        skills,
-      });
+      let image = "";
+      let coverNotice = "";
+      try {
+        image = await generateProjectCover({
+          projectName: selectedRepo.name,
+          summary: answer,
+          description: selectedRepo.description || "",
+          language: selectedRepo.language || "",
+          skills,
+        });
+      } catch (coverError) {
+        coverNotice =
+          coverError instanceof Error
+            ? `The project was added with a built-in preview because its AI cover could not be generated: ${coverError.message}`
+            : "The project was added with a built-in preview because its AI cover could not be generated.";
+      }
+
       const saved = await saveProject({
         id: String(selectedRepo.id),
         name: selectedRepo.name,
@@ -192,15 +202,21 @@ export default function FolioAssistant() {
       });
       if (saved.ok) {
         const notice = addNotification(
-          "Project added",
-          `${selectedRepo.name} was added to your portfolio. ${saved.message}`,
+          coverNotice ? "Project added without AI cover" : "Project added",
+          [
+            `${selectedRepo.name} was added to your portfolio.`,
+            saved.message,
+            coverNotice,
+          ]
+            .filter(Boolean)
+            .join(" "),
         );
         if (!notice.ok) {
           console.error("Project saved, but its notification could not be stored.", notice.message);
         }
         navigate("/my-portfolio");
       } else {
-        setProjectError(saved.message);
+        setProjectError([saved.message, coverNotice].filter(Boolean).join(" "));
       }
     } catch (requestError) {
       setProjectError(

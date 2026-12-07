@@ -21,6 +21,16 @@ import { getPortfolio, savePortfolio } from "../../services/portfolio.service";
 
 export const PORTFOLIO_DRAFT_STORAGE_KEY = "folio:portfolio-draft";
 const AUTOSAVE_DELAY_MS = 800;
+const DEFAULT_PROJECT_COVERS: Record<string, string> = {
+  "e-commerce-website": "/project-covers/ecommerce-website.png",
+  "portfolio-main": "/project-covers/portfolio-main.png",
+  decore: "/project-covers/decore.png",
+};
+const DEFAULT_PROJECT_DEMOS: Record<string, string> = {
+  decore: "https://decore-bice.vercel.app/",
+  "e-commerce-website": "https://e-commerce-website-eight-umber.vercel.app/",
+  "portfolio-main": "https://devfolio-iota-flax.vercel.app/",
+};
 
 interface StoredDraft {
   draft: PortfolioDraft;
@@ -49,18 +59,30 @@ function createEmptyExperience(): WorkExperience {
 function normalizeProjects(projects: PortfolioProject[] | undefined): PortfolioProject[] {
   if (!Array.isArray(projects)) return [];
 
-  return projects.map((project) => ({
-    ...project,
-    image: typeof project.image === "string" ? project.image : "",
-    skills: Array.isArray(project.skills)
-      ? project.skills.filter(
-          (skill): skill is string =>
-            typeof skill === "string" && Boolean(skill.trim()),
-        )
-      : project.language
-        ? [project.language]
-        : [],
-  }));
+  return projects.map((project) => {
+    const normalizedName =
+      typeof project.name === "string"
+        ? project.name.trim().toLowerCase().replace(/[\s_]+/g, "-")
+        : "";
+    const projectImage =
+      typeof project.image === "string" ? project.image.trim() : "";
+    const projectDemoUrl =
+      typeof project.demoUrl === "string" ? project.demoUrl.trim() : "";
+
+    return {
+      ...project,
+      image: projectImage || DEFAULT_PROJECT_COVERS[normalizedName] || "",
+      demoUrl: projectDemoUrl || DEFAULT_PROJECT_DEMOS[normalizedName] || "",
+      skills: Array.isArray(project.skills)
+        ? project.skills.filter(
+            (skill): skill is string =>
+              typeof skill === "string" && Boolean(skill.trim()),
+          )
+        : project.language
+          ? [project.language]
+          : [],
+    };
+  });
 }
 
 function readStoredDraft(): StoredDraft | null {

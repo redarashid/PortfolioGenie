@@ -63,6 +63,7 @@ export interface PortfolioProject {
   name: string;
   description: string;
   url: string;
+  demoUrl?: string;
   language: string | null;
   skills: string[];
   image: string;
