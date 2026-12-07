@@ -467,7 +467,7 @@ export default function PreviewPage() {
           </div>
 
           {projects.length > 0 ? (
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {projects.map((project, index) => {
                 const demoUrl = externalUrl(project.demoUrl || "");
                 const repositoryUrl = externalUrl(project.url);
@@ -611,9 +611,11 @@ export default function PreviewPage() {
                 <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                   Skills &amp; technologies
                 </h2>
-                <p className="mt-4 max-w-md text-sm leading-7 text-slate-300">
-                  The tools and strengths I bring to each project, from the
-                  first idea to the final details.
+                <p className="mt-4 max-w-md text-xl leading-8 text-slate-300">
+                  The tools and strengths I bring to each project help me shape
+                  ideas, solve problems, write clean code, and refine responsive
+                  layouts. I pay attention to every detail to create reliable,
+                  user-friendly experiences.
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">

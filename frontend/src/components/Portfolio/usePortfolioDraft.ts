@@ -25,11 +25,21 @@ const DEFAULT_PROJECT_COVERS: Record<string, string> = {
   "e-commerce-website": "/project-covers/ecommerce-website.png",
   "portfolio-main": "/project-covers/portfolio-main.png",
   decore: "/project-covers/decore.png",
+  "weather-application": "/project-covers/weather-application.png",
+  "weather-app": "/project-covers/weather-application.png",
+  "react-blog": "/project-covers/react-blog.png",
+  dashboard: "/project-covers/dashboard.png",
+  "admin-dashboard": "/project-covers/dashboard.png",
 };
 const DEFAULT_PROJECT_DEMOS: Record<string, string> = {
   decore: "https://decore-bice.vercel.app/",
   "e-commerce-website": "https://e-commerce-website-eight-umber.vercel.app/",
   "portfolio-main": "https://devfolio-iota-flax.vercel.app/",
+  "weather-application": "https://weather-app-react-tailwind-lf9w.vercel.app/",
+  "weather-app": "https://weather-app-react-tailwind-lf9w.vercel.app/",
+  "react-blog": "https://react-blog-mocha.vercel.app/",
+  dashboard: "https://admin-dashboard-68262.web.app/",
+  "admin-dashboard": "https://admin-dashboard-68262.web.app/",
 };
 
 interface StoredDraft {

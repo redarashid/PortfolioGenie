@@ -3,12 +3,68 @@
 
 @theme {
     --font-grotesk: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    --text-xs: calc(0.75rem * 1.15);
+    --text-xs--line-height: calc(1 / 0.75);
+    --text-sm: calc(0.875rem * 1.15);
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-base: calc(1rem * 1.15);
+    --text-base--line-height: calc(1.5 / 1);
+    --text-lg: calc(1.125rem * 1.15);
+    --text-lg--line-height: calc(1.75 / 1.125);
+    --text-xl: calc(1.25rem * 1.15);
+    --text-xl--line-height: calc(1.75 / 1.25);
+    --text-2xl: calc(1.5rem * 1.15);
+    --text-2xl--line-height: calc(2 / 1.5);
+    --text-3xl: calc(1.875rem * 1.15);
+    --text-3xl--line-height: calc(2.25 / 1.875);
+    --text-4xl: calc(2.25rem * 1.15);
+    --text-4xl--line-height: calc(2.5 / 2.25);
+    --text-5xl: calc(3rem * 1.15);
+    --text-5xl--line-height: 1;
+    --text-6xl: calc(3.75rem * 1.15);
+    --text-6xl--line-height: 1;
+    --text-7xl: calc(4.5rem * 1.15);
+    --text-7xl--line-height: 1;
+    --text-8xl: calc(6rem * 1.15);
+    --text-8xl--line-height: 1;
+    --text-9xl: calc(8rem * 1.15);
+    --text-9xl--line-height: 1;
     --color-folio-ink: #1b1a33;
     --color-folio-muted: #8d8c99;
     --color-folio-purple: #6c5ce7;
     --color-folio-soft: #a79cf5;
     --color-folio-dark: #271f3f;
     --color-folio-card: #352e4b;
+}
+
+@layer utilities {
+  [class~="text-[10px]"] {
+    font-size: calc(10px * 1.15);
+  }
+
+  [class~="text-[11px]"] {
+    font-size: calc(11px * 1.15);
+  }
+
+  [class~="text-[13px]"] {
+    font-size: calc(13px * 1.15);
+  }
+
+  [class~="text-[15px]"] {
+    font-size: calc(15px * 1.15);
+  }
+
+  [class~="text-[28px]"] {
+    font-size: calc(28px * 1.15);
+  }
+
+  [class~="text-[56px]"] {
+    font-size: calc(56px * 1.15);
+  }
+
+  [class~="leading-[39px]"] {
+    line-height: calc(39px * 1.15);
+  }
 }
 
 :root {
