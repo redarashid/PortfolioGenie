@@ -5,12 +5,27 @@ import githubRoutes from "./routes/github.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import portfolioRoutes from "./routes/portfolio.routes.js";
 import aiRoutes from "./routes/ai.routes.js";
+import connectDB from "./config/db.js";
 import {
   errorHandler,
   notFoundHandler,
 } from "./middlewares/error.middleware.js";
 
 const app = express();
+
+export function sanitizeMongoConnectionError(error) {
+  const message =
+    error instanceof Error ? error.message : "Unknown MongoDB error";
+
+  return {
+    code: Number.isInteger(error?.code) ? error.code : undefined,
+    codeName: typeof error?.codeName === "string" ? error.codeName : undefined,
+    message: message.replace(
+      /mongodb(?:\+srv)?:\/\/[^\s"'<>]+/gi,
+      "[REDACTED_MONGODB_URI]",
+    ),
+  };
+}
 
 app.use(helmet());
 
@@ -34,6 +49,34 @@ app.get("/api/health", (req, res) => {
     success: true,
     message: "PortfolioGenie API is running",
   });
+});
+
+app.use("/api/auth", async (req, res, next) => {
+  const missing = ["MONGODB_URI", "JWT_SECRET"].filter(
+    (name) => !process.env[name],
+  );
+  if (missing.length > 0) {
+    return res.status(503).json({
+      success: false,
+      error: {
+        message: `Authentication is not configured: ${missing.join(", ")}`,
+      },
+    });
+  }
+
+  try {
+    await connectDB();
+    return next();
+  } catch (error) {
+    console.error(
+      "Authentication database connection failed:",
+      JSON.stringify(sanitizeMongoConnectionError(error)),
+    );
+    return res.status(503).json({
+      success: false,
+      error: { message: "Authentication database is unavailable" },
+    });
+  }
 });
 
 app.use("/api/auth", authRoutes);
