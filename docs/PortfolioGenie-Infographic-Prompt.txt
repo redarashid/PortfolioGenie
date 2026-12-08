@@ -1,0 +1,105 @@
+Create ONE premium, presentation-quality roadmap infographic for the
+project “PortfolioGenie — Smart Portfolio Builder for Developers”.
+
+CANVAS AND FORMAT - One landscape presentation slide, 16:9 aspect
+ratio. - Target resolution: 2560 × 1440; minimum 1920 × 1080. - Suitable
+for PowerPoint, Google Slides, and Keynote. - This must be a single
+slide, not a poster series, multi-page document, or vertical
+infographic. - Keep all text readable at presentation size. Use concise
+labels, not paragraphs.
+
+MANDATORY DEPI HEADER - DEPI - Digital Egypt Pioneers Initiative -
+Track: Front-End Development - Use an official DEPI logo only if
+supplied; otherwise use a clean DEPI wordmark.
+
+PROJECT OVERVIEW - Project title: PortfolioGenie - Subtitle: Smart
+Portfolio Builder for Developers - Summary: A platform that helps
+developers, especially students and beginners, present their skills and
+work professionally by organizing portfolio information, importing
+GitHub projects, and using AI-assisted content generation.
+
+PROBLEM AND SOLUTION - Problem: Building and presenting a professional
+portfolio manually can be time-consuming and challenging, especially for
+beginners. - Solution: A platform to create and edit a portfolio,
+organize skills, experience and projects, import GitHub repositories,
+and generate portfolio content with AI.
+
+TARGET USERS - Software developers, especially students and beginners
+seeking internships or job opportunities.
+
+CORE FEATURES Show only these confirmed features: - Create and edit
+portfolio information, skills, experience, and projects. - GitHub
+repository import and analysis, with GitHub OAuth sign-in. -
+AI-generated About Me text and project summaries. - Folio AI chatbot. -
+AI-generated project cover images (requires GEMINI_API_KEY
+configuration). - Live portfolio preview. - Three visual portfolio
+styles, plus light and dark modes. - Responsive interface for different
+screen sizes. Do not describe the visual styles as a large template
+library.
+
+SYSTEM ARCHITECTURE Show a clear, accurate high-level flow: User →
+React + TypeScript Frontend → Node.js + Express Backend API The backend
+works with: - MongoDB database through Mongoose. - GitHub OAuth and
+GitHub API for repository access/import. - AI providers/services: Groq
+for chat, Gemini for content and image generation, and a configurable
+OpenAI-compatible provider. Show the portfolio editor/preview as a
+frontend experience. Do not invent extra services, orchestration layers,
+queues, caches, or deployment infrastructure. Do not claim direct
+Grok/xAI integration. The XAI_API_KEY variable may be accepted as an
+alternate configuration name, but the implementation described uses the
+Groq SDK.
+
+AI COMPONENTS - AI content generation: About Me and project summaries. -
+Folio AI chatbot. - AI project cover image generation (Gemini; requires
+API key configuration). Make clear that live AI functionality depends on
+valid provider API keys.
+
+TECHNOLOGY STACK Frontend: - React 19 - TypeScript - Vite 8 - React
+Router 7 - Tailwind CSS 4 - CSS - Lucide React
+
+Backend: - JavaScript - Node.js - Express 5 - Axios
+
+Database: - MongoDB - Mongoose
+
+Authentication and security: - GitHub OAuth - JWT - bcryptjs - Helmet -
+CORS - dotenv
+
+AI: - Groq SDK - Gemini - Configurable OpenAI-compatible provider
+
+Development tools: - Git and GitHub - npm - ESLint - Prettier -
+Nodemon - TypeScript Compiler - Node.js built-in test runner
+
+DEVELOPMENT STATUS / TIMELINE Use status-aware labels; do not imply
+every phase is a formal documented milestone: - Planning: project idea
+and feature scope defined; no formal planning document confirmed. -
+UI/UX and Frontend: implemented. - Backend and Database: implemented. -
+GitHub and AI integrations: integrated in code; actual service use
+requires API-key configuration. - Testing: backend tests, ESLint, and
+frontend build passed in the latest reported run. - Deployment: no
+public deployment confirmed. Do not show deployment as completed. If
+space is limited, show these as compact project phases/statuses rather
+than inventing dates.
+
+PROJECT OUTCOMES / DELIVERABLES - Working web application in local
+development. - Source code and GitHub repository:
+https://github.com/redarashid/PortfolioGenie - README documentation. -
+Folio AI chatbot feature, subject to AI provider configuration. - No
+confirmed public live demo; do not invent one. Do not claim production
+deployment.
+
+TEAM - Team Leader: Rashid Reda - Team Members: Hazem Mohamed, Mostafa
+Mamdouh, Hind Tamer, Walaa Gamal
+
+VISUAL DIRECTION - Premium engineering presentation aesthetic inspired
+by polished technology conference slides. - Clean white or very light
+gray background. - Deep navy/blue as primary color, purple as secondary,
+cyan accents, restrained orange highlights, and green for confirmed
+completed statuses. - Use a strict grid, balanced whitespace, rounded
+cards, subtle shadows, thin connectors, and consistent line icons. -
+Create a left-to-right visual story with clear hierarchy. - Use concise
+labels and a maximum of 2–4 short bullets per section. - Keep the
+project name prominent and the DEPI/track header elegant. - Use accurate
+spelling and legible typography. - Avoid decorative clutter, tiny text,
+fabricated metrics, invented dates, unsupported technologies, and
+unverified claims. - Ensure all content fits naturally on ONE 16:9 slide
+and can be understood in under 30 seconds.
