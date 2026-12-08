@@ -1,8 +1,6 @@
-import express from "express";
+﻿import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import path from "path";
-import { fileURLToPath } from "url";
 import githubRoutes from "./routes/github.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import portfolioRoutes from "./routes/portfolio.routes.js";
@@ -18,7 +16,8 @@ app.use(helmet());
 
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
-  .map((origin) => origin.trim());
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(
   cors({
@@ -42,18 +41,6 @@ app.use("/api/portfolio", portfolioRoutes);
 app.use("/api/github", githubRoutes);
 app.use("/api/ai", aiRoutes);
 
-// خدمة ملفات الفرونت إند الثابتة (Single Server)
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const frontendDistPath = path.resolve(__dirname, "../../frontend/dist");
-
-app.use(express.static(frontendDistPath));
-
-app.get(/^\/(?!api).*/, (req, res) => {
-  res.sendFile(path.join(frontendDistPath, "index.html"));
-});
-
-// معالجة الأخطاء والمسارات غير الموجودة تكون في الآخر
 app.use(notFoundHandler);
 app.use(errorHandler);
 
